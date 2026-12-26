@@ -442,6 +442,11 @@
       .plans .heading {
         margin-bottom: 8px;
       }
+      .rate-guide {
+        margin-top: 16px;
+        font-size: 15px;
+        text-wrap: pretty;
+      }
       .plans h2 span {
         font-size: 0.75em;
         color: var(--muted);
@@ -1147,6 +1152,9 @@
       }
       .contact p + p {
         margin-top: 4px;
+      }
+      .contact strong {
+        color: inherit;
       }
       .contact-actions {
         display: flex;
@@ -2154,6 +2162,7 @@
         .notes,
         .note-ref,
         .reading-hint,
+        .rate-guide,
         .plan-benefit,
         #terms summary small,
         #estimate,
@@ -2490,6 +2499,10 @@
               </tbody>
             </table>
           </div>
+          <p class="rate-guide">
+            <strong>어떤 지원이 필요한지 모르셔도 괜찮습니다.</strong>
+            증상과 요청 내용을 알려주시면 작업 전에 지원 유형과 예상 비용을 안내합니다.
+          </p>
         </section>
         <section id="plans" class="plans" aria-labelledby="plans-title">
           <div class="heading">
@@ -2544,18 +2557,6 @@
             월 약정 시간을 모두 썼을 때의 시간당 요금입니다. 절감률은 건별 자문 요금인 시간당 15만 원과
             비교했습니다.
           </p>
-        </section>
-        <section class="onsite" aria-labelledby="visit-title">
-          <div>
-            <h2 id="visit-title">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z" />
-                <circle cx="12" cy="10" r="2.8" /></svg
-              >오프라인 출장
-            </h2>
-            <p>원격 지원이 기본입니다. 출장비는 건별 지원과 구독에 똑같이 적용합니다.</p>
-          </div>
-          <strong>방문 1회당 15만 원 추가</strong>
         </section>
         <div id="estimate"></div>
         <template id="estimate-content">
@@ -2797,6 +2798,11 @@
               flex-flow: column;
               padding: 17px 0;
             }
+            .minimum {
+              margin-top: -6px;
+              font-size: 14px;
+              color: var(--muted);
+            }
             .quote {
               display: flex;
               justify-content: space-between;
@@ -2984,6 +2990,9 @@
                 gap: 22px;
                 padding-block: 16px 22px;
               }
+              .minimum {
+                margin-top: -14px;
+              }
               .quote {
                 font-size: 18px;
               }
@@ -3012,6 +3021,9 @@
             }
             .single #quotes {
               padding: 0;
+            }
+            .single .minimum {
+              color: var(--panel-copy);
             }
             .single .quote {
               flex-direction: column;
@@ -3628,11 +3640,28 @@
               add: "작업 추가",
             };
 
+            function revealCalculator() {
+              if (!calculator.open) return;
+              const layout = $(".layout").getBoundingClientRect();
+              const viewport = window.visualViewport;
+              const offset = viewport?.offsetTop ?? 0;
+              const top = offset + document.querySelector(".header").offsetHeight + 12;
+              const bottom = offset + (viewport?.height ?? innerHeight) - 12;
+              if (layout.top >= top && layout.bottom <= bottom) return;
+
+              // 공간이 부족하면 제목보다 입력란과 결과를 우선해서 보여 준다.
+              const start = Math.max(calculator.getBoundingClientRect().top, layout.bottom - (bottom - top));
+              window.scrollBy({ top: Math.min(start, layout.top) - top, behavior: "auto" });
+            }
+
             let firstOpen = true;
             calculator.addEventListener("toggle", () => {
               const animate = firstOpen && calculator.open && !matchMedia("(prefers-reduced-motion: reduce)").matches;
               sentence.classList.toggle("introduce", animate);
-              if (calculator.open) firstOpen = false;
+              if (calculator.open) {
+                firstOpen = false;
+                requestAnimationFrame(revealCalculator);
+              }
             });
             sentence.addEventListener("animationend", (event) => {
               if (event.target.dataset.edit === "n") sentence.classList.remove("introduce");
@@ -3676,6 +3705,13 @@
               textAt("#add span", rows.length ? "다른 작업 추가" : "작업 추가");
               textAt("#travel span", state.visits ? "출장 " + state.visits + "회" : "출장 추가");
             }
+            function minimumHint(jobs) {
+              const affected = jobs.filter((job) => job.bill > job.minutes);
+              if (!affected.length) return "";
+              if (jobs.length === 1) return "건별 최소 " + time(affected[0].min) + "이 적용됩니다.";
+              const types = new Set(affected.map((job) => names[job.kind] + " " + time(job.min)));
+              return "건별 최소 시간 적용 (" + [...types].join(", ") + ")";
+            }
             function renderResult(d) {
               const { best, bestSub, direct, diff } = d;
               const quotes = $("#quotes");
@@ -3705,6 +3741,15 @@
                 } else line.classList.toggle("long", value.textContent.length > 8);
                 line.append(label, value);
                 quotes.append(line);
+                if (r === direct) {
+                  const hint = minimumHint(d.jobs);
+                  if (hint) {
+                    const description = document.createElement("p");
+                    description.className = "minimum";
+                    description.textContent = hint;
+                    quotes.append(description);
+                  }
+                }
               }
               textAt(
                 "#delta",
@@ -3941,6 +3986,18 @@
             reset();
           })();
         </script>
+        <section class="onsite" aria-labelledby="visit-title">
+          <div>
+            <h2 id="visit-title">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z" />
+                <circle cx="12" cy="10" r="2.8" /></svg
+              >오프라인 출장
+            </h2>
+            <p>원격 지원이 기본입니다. 출장비는 건별 지원과 구독에 똑같이 적용합니다.</p>
+          </div>
+          <strong>방문 1회당 15만 원 추가</strong>
+        </section>
         <section id="terms" aria-labelledby="terms-title">
           <div class="heading"><h2 id="terms-title">지원 방식별 유의사항</h2></div>
           <details>
@@ -4444,7 +4501,7 @@
           <div>
             <h2 id="contact-title">문의 방법</h2>
             <p>안내문을 받으신 채널로 서비스 이름, 요청 내용과 희망 일정을 보내 주세요.</p>
-            <p>지원 가능 여부와 예상 비용을 알려드립니다.</p>
+            <p>지원 가능 여부와 예상 비용을 안내합니다. <strong>작업은 범위와 비용에 합의한 뒤 시작합니다.</strong></p>
           </div>
           <div class="contact-actions">
             <button class="btn copy-ask" type="button" aria-live="polite" aria-atomic="true">
