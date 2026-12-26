@@ -868,6 +868,9 @@
       .faq-feature strong {
         color: white;
       }
+      .access-toggle {
+        display: none;
+      }
       .questions summary {
         gap: 14px;
         font-size: 17px;
@@ -1117,22 +1120,141 @@
       }
       .contact {
         margin: 26px 0 54px;
-        padding: 32px 36px;
+        padding: 28px 34px;
+        gap: 28px;
         border-radius: 16px;
         background: var(--panel);
         color: var(--panel-copy);
+        line-height: 1.6;
       }
       .contact h2 {
         color: #fff;
         font-size: 24px;
         margin-bottom: 10px;
       }
-      .contact .btn {
-        background: #fff;
-        color: var(--panel);
+      .contact p {
+        text-wrap: pretty;
       }
-      .contact .btn:hover {
+      .contact p + p {
+        margin-top: 4px;
+      }
+      .contact-actions {
+        display: flex;
+        flex: none;
+        gap: 12px;
+      }
+      .contact .btn {
+        min-height: 48px;
+        font-size: 15px;
+        line-height: 1.3;
+      }
+      .contact a.btn {
+        color: var(--cover-ink);
+        border: 1px solid #58564f;
+        background: transparent;
+      }
+      .contact a.btn:hover {
+        background: #33322f;
+      }
+      .copy-ask,
+      .access-toggle,
+      #inquiry-dialog button {
+        border: 0;
+        font-family: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .copy-ask:active,
+      .access-toggle:active {
+        opacity: 0.8;
+      }
+      .copy-ask {
+        min-width: 154px;
+        background: var(--highlight);
+        color: var(--ink);
+      }
+      .copy-ask:hover {
+        background: var(--warning-bg);
+      }
+      .copy-ask[data-state="done"] {
+        background: #a1e5c5;
+      }
+      .copy-ask[data-state="manual"] {
+        background: #ffb995;
+      }
+      .copy-ask[aria-busy="true"] {
+        cursor: wait;
+        opacity: 0.75;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .copy-ask[aria-busy="true"] .icon {
+          animation: inquiry-spin 0.9s linear infinite;
+        }
+        @keyframes inquiry-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+      }
+      .copy-ask:focus-visible,
+      .access-toggle:focus-visible,
+      #inquiry-dialog button:focus-visible {
+        outline: 3px solid var(--highlight);
+        outline-offset: 3px;
+      }
+      #inquiry-dialog {
+        width: min(420px, 100% - 26px);
+        max-height: 90dvh;
+        padding: 18px 22px 23px;
+        background: var(--surface);
+        color: var(--ink);
+        border: none;
+        border-radius: 16px;
+      }
+      #inquiry-dialog::backdrop {
+        background: #201f1c66;
+      }
+      #inquiry-dialog form {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      #inquiry-dialog h2 {
+        font-size: 19px;
+      }
+      #inquiry-dialog button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        background: transparent;
+        color: var(--ink);
+      }
+      #inquiry-dialog label {
+        display: block;
+        margin: 5px 0 13px;
+        font-size: 14px;
+        color: var(--muted);
+      }
+      #inquiry-dialog textarea {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
         background: var(--soft);
+        color: inherit;
+        font: inherit;
+        line-height: 1.45;
+        resize: vertical;
+      }
+      @media (min-width: 761px) and (max-width: 1015px) {
+        .contact-actions {
+          flex-direction: column;
+          gap: 9px;
+        }
       }
       footer {
         border-top: 1px solid var(--line);
@@ -1289,13 +1411,72 @@
           gap: 22px;
         }
         .faq-feature {
-          padding: 22px;
+          padding: 18px 18px 4px;
           font-size: 14.5px;
         }
+        .feature-title {
+          display: flex;
+          align-items: center;
+          gap: 9px;
+        }
+        .feature-title h3 {
+          font-size: 18px;
+          line-height: 1.36;
+        }
         .faq-scope {
-          width: 33px;
-          height: 33px;
-          margin-bottom: 12px;
+          width: 26px;
+          height: 26px;
+          flex: none;
+          margin: 0;
+        }
+        .faq-feature .faq-quote {
+          margin-top: 12px;
+          font-size: 17px;
+          line-height: 1.45;
+        }
+        .faq-analogy {
+          display: none;
+        }
+        .faq-feature p:last-child {
+          margin-top: 10px;
+          padding: 0;
+          border: 0;
+        }
+        .faq-feature strong {
+          display: block;
+          font-weight: 560;
+          line-height: 1.55;
+          margin-bottom: 13px;
+          text-wrap: pretty;
+        }
+        .access-toggle[aria-expanded] {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          width: 100%;
+          min-height: 46px;
+          border-top: 1px solid #58564f;
+          padding: 0;
+          background: none;
+          color: var(--highlight);
+          font-size: 14px;
+          font-weight: 615;
+        }
+        .access-toggle .icon {
+          width: 18px;
+          height: 18px;
+        }
+        .access-toggle[aria-expanded="true"] .icon {
+          transform: rotate(180deg);
+        }
+        #access-info {
+          display: block;
+          font-size: 14px;
+          padding: 2px 0 14px;
+          line-height: 1.65;
+        }
+        .access-toggle[aria-expanded="false"] + #access-info {
+          display: none;
         }
         .questions summary {
           font-size: 16px;
@@ -1327,13 +1508,24 @@
         }
         .contact {
           margin-bottom: 34px;
+          line-height: 1.65;
+        }
+        .contact-actions {
+          display: grid;
+          grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+          margin-top: 17px;
+          gap: 9px;
         }
         .contact .btn {
-          margin-top: 17px;
-          min-height: 41px;
+          min-width: 0;
+          min-height: 46px;
+          padding-inline: 9px;
+          font-size: 14px;
+          gap: 6px;
         }
-        .contact br {
-          display: none;
+        .contact .btn .icon {
+          width: 16px;
+          height: 16px;
         }
         summary {
           font-size: 16px;
@@ -1446,9 +1638,6 @@
           .heading {
             align-items: baseline;
             flex-wrap: wrap;
-          }
-          .faq-feature {
-            padding: 22px 18px;
           }
         }
         @media (max-width: 360px) {
@@ -1848,6 +2037,20 @@
           }
         }
         @media (max-width: 365px) {
+          .contact {
+            padding: 18px;
+          }
+          .contact .btn {
+            font-size: 13px;
+            padding-inline: 6px;
+            gap: 4px;
+          }
+          .feature-title h3 {
+            font-size: 16.5px;
+          }
+          .faq-feature {
+            padding-inline: 15px;
+          }
           .header nav a {
             font-size: 13px;
           }
@@ -1953,6 +2156,8 @@
         .timeline,
         .colleague-note,
         .header,
+        .contact-actions,
+        #inquiry-dialog,
         .btn,
         .back,
         .skip,
@@ -4092,31 +4297,39 @@
           <div class="heading"><h2 id="faq-title">자주 묻는 질문</h2></div>
           <div class="faq-grid">
             <article class="faq-feature">
-              <svg
-                class="faq-scope"
-                viewBox="0 0 48 48"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.4"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M11 6H7v9a10 10 0 0 0 20 0V6h-4M11 4v4m12-4v4M17 25v5a10.5 10.5 0 0 0 21 0v-7" />
-                <circle cx="38" cy="18" r="5" />
-                <circle cx="38" cy="18" r="1.4" fill="currentColor" stroke="none" />
-              </svg>
-              <h3>코드 노출이 걱정되신다고요?</h3>
+              <div class="feature-title">
+                <svg
+                  class="faq-scope"
+                  viewBox="0 0 48 48"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M11 6H7v9a10 10 0 0 0 20 0V6h-4M11 4v4m12-4v4M17 25v5a10.5 10.5 0 0 0 21 0v-7" />
+                  <circle cx="38" cy="18" r="5" />
+                  <circle cx="38" cy="18" r="1.4" fill="currentColor" stroke="none" />
+                </svg>
+                <h3>코드 노출이 걱정되신다고요?</h3>
+              </div>
               <p class="faq-quote">“선생님, 목이 아파요.<br />그런데 입안은 대외비예요.”</p>
-              <p>
+              <p class="faq-analogy">
                 아무리 명의라도 진찰은 필요하죠. 의사가 “아~ 해 보세요”라고 한다면, 개발자는 이렇게 묻습니다.
                 “관련 코드를 좀 볼 수 있을까요?”
               </p>
               <p>
                 <strong>오류를 진단하고 수정하려면 관련 코드를 직접 볼 수 있어야 합니다.</strong>
-                <button type="button" class="term" aria-describedby="term-github">GitHub</button>
-                저장소는 비공개로 유지해 주세요. 작업에 필요한 코드만 정해진 기간 동안 볼 수 있도록 열람 권한을
-                주시면 됩니다.
+                <button type="button" class="access-toggle" aria-controls="access-info">
+                  <span>코드 열람 범위 보기</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                </button>
+                <span id="access-info">
+                  <button type="button" class="term" aria-describedby="term-github">GitHub</button>
+                  저장소는 비공개로 유지해 주세요. 작업에 필요한 코드만 정해진 기간 동안 볼 수 있도록 열람 권한을
+                  주시면 됩니다.
+                </span>
               </p>
             </article>
             <div class="questions">
@@ -4173,7 +4386,7 @@
                 <p>
                   증상이 같아도 원인에 따라 달라집니다. 추가 조사에 비용이 들 수 있다면 예상 시간과 비용 한도를
                   알리고 먼저 승인을 받습니다. 이번 계약에서 제가 한 작업이 합의한 범위와 검수 기준을 충족하지
-                  못했고 그 원인이 제게 있다면 <strong>조사, 진단과 보완은 무료</strong>입니다. 구독 시간도
+                  못했고 <strong>그 원인이 제게 있다면 조사, 진단과 보완은 무료</strong>입니다. 구독 시간도
                   차감하지 않습니다.
                 </p>
               </details>
@@ -4267,17 +4480,34 @@
         <section class="contact" id="contact" aria-labelledby="contact-title">
           <div>
             <h2 id="contact-title">문의 방법</h2>
-            <p>
-              안내문을 받으신 채널로 서비스 이름, 요청 내용과 희망 일정을 알려 주세요. <br />요청 내용을 검토한
-              뒤 지원 가능 여부와 예상 비용을 안내해 드립니다.
-            </p>
+            <p>안내문을 받으신 채널로 서비스 이름, 요청 내용, 현재 상황과 희망 일정을 보내 주세요.</p>
+            <p>지원 가능 여부와 예상 비용을 알려드립니다.</p>
           </div>
-          <a class="btn" href="tech-support.pdf" download="기술지원_요금안내.pdf"
-            ><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></svg
-            >PDF 다운로드</a
-          >
+          <div class="contact-actions">
+            <button class="btn copy-ask" type="button" aria-live="polite" aria-atomic="true">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 8h13v13H8zM4 16H3V3h13v1" />
+              </svg>
+              <span>문의 양식 복사</span>
+            </button>
+            <a class="btn" href="tech-support.pdf" download="기술지원_요금안내.pdf">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+              </svg>
+              PDF 다운로드
+            </a>
+          </div>
         </section>
+        <dialog id="inquiry-dialog" aria-labelledby="inquiry-title">
+          <form method="dialog">
+            <h2 id="inquiry-title">문의 양식 직접 복사</h2>
+            <button aria-label="닫기">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
+            </button>
+          </form>
+          <label for="inquiry-text">자동 복사가 어려운 환경입니다. 아래 양식을 선택해 복사해 주세요.</label>
+          <textarea id="inquiry-text" readonly rows="11"></textarea>
+        </dialog>
         <aside class="notes" aria-labelledby="notes-title">
           <h2 id="notes-title">주석</h2>
           <ol role="list">
@@ -4400,6 +4630,59 @@
       document.addEventListener("toggle", refreshMenu, true);
       window.addEventListener("pageshow", refreshMenu);
       refreshMenu();
+
+      const accessToggle = document.querySelector(".access-toggle");
+      accessToggle.setAttribute("aria-expanded", "false");
+      accessToggle.addEventListener("click", () => {
+        const expand = accessToggle.getAttribute("aria-expanded") !== "true";
+        accessToggle.setAttribute("aria-expanded", String(expand));
+        accessToggle.querySelector("span").textContent = expand ? "코드 열람 범위 접기" : "코드 열람 범위 보기";
+        refreshMenu();
+      });
+
+      (() => {
+        const button = document.querySelector(".copy-ask");
+        const path = button.querySelector("path");
+        const label = button.querySelector("span");
+        const dialog = document.getElementById("inquiry-dialog");
+        const text = document.getElementById("inquiry-text");
+        text.value = [
+          "안녕하세요. 기술 지원을 문의드립니다.",
+          "[서비스 이름]",
+          "[요청 내용]",
+          "[현재 상황]",
+          "[희망 일정]",
+        ].join("\n\n");
+        const states = {
+          idle: [label.textContent, path.getAttribute("d")],
+          copying: ["복사 중", "M21 12a9 9 0 1 1-9-9"],
+          done: ["양식 복사 완료", "M4 12l5 5L20 6"],
+          manual: ["직접 복사", "M12 4v9M12 17v1"],
+        };
+        let timer;
+        function showState(state) {
+          const [message, shape] = states[state];
+          button.dataset.state = state;
+          label.textContent = message;
+          path.setAttribute("d", shape);
+          button.setAttribute("aria-busy", String(state === "copying"));
+        }
+        button.addEventListener("click", async () => {
+          if (button.dataset.state === "copying") return;
+          clearTimeout(timer);
+          showState("copying");
+          try {
+            await navigator.clipboard.writeText(text.value);
+            showState("done");
+          } catch {
+            showState("manual");
+            dialog.showModal();
+            text.focus();
+            text.select();
+          }
+          timer = setTimeout(() => showState("idle"), 2800);
+        });
+      })();
 
       const sections = document.querySelectorAll("details");
       let openedForPrint = [];
