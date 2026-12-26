@@ -220,6 +220,26 @@
         width: min(100%, clamp(128px, 12vw, 164px));
         height: auto;
       }
+      @media screen and (prefers-reduced-motion: no-preference) {
+        .smartphone.ringing {
+          animation: ring 720ms ease-in-out;
+        }
+        .ringing .wave {
+          animation: signal 480ms ease-out both;
+        }
+        .ringing .wave.outer {
+          animation-delay: 150ms;
+        }
+        @keyframes ring {
+          0%, 36%, 48%, 84%, 100% { transform: rotate(0); }
+          9%, 57% { transform: rotate(-5deg); }
+          23%, 71% { transform: rotate(4deg); }
+        }
+        @keyframes signal {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+      }
       .hero .wrap > .title-block {
         justify-self: end;
         width: fit-content;
@@ -278,6 +298,7 @@
         margin-left: 0.24em;
       }
       .header nav {
+        position: relative;
         height: 100%;
         flex: 1;
         max-width: 850px;
@@ -325,6 +346,20 @@
       }
       .header nav a:focus-visible {
         outline-offset: -2px;
+      }
+      .header nav.tracked a[aria-current]::after {
+        display: none;
+      }
+      .header nav.tracked::after {
+        content: "";
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        height: 3px;
+        width: var(--marker-width);
+        transform: translateX(var(--marker-left));
+        background: var(--active);
+        pointer-events: none;
       }
 
       section {
@@ -436,8 +471,19 @@
         background: var(--pale);
         color: var(--accent);
       }
-      tbody tr:hover {
-        background: var(--soft);
+      @media (hover: hover) {
+        tbody tr:hover {
+          background: var(--soft);
+        }
+        tbody tr:hover :is(.category .icon, td:last-child) {
+          color: var(--accent-hover);
+        }
+        tbody tr:hover td:last-child {
+          font-weight: 830;
+        }
+        .compare-entry button:hover {
+          color: var(--accent-hover);
+        }
       }
       .plans .heading {
         margin-bottom: 8px;
@@ -446,6 +492,37 @@
         margin-top: 16px;
         font-size: 15px;
         text-wrap: pretty;
+      }
+      .compare-entry:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0 14px;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+      .compare-entry button {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        min-height: 44px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: var(--accent);
+        font: inherit;
+        font-weight: 720;
+        letter-spacing: inherit;
+        cursor: pointer;
+      }
+      .compare-entry button:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+      .compare-entry .icon {
+        width: 17px;
+        height: 17px;
+        stroke-width: 2;
       }
       .plans h2 span {
         font-size: 0.75em;
@@ -805,13 +882,22 @@
       summary::-webkit-details-marker {
         display: none;
       }
-      summary:hover {
+      details[open] summary,
+      summary:focus-visible {
         color: var(--accent);
+      }
+      @media (hover: hover) {
+        summary:hover {
+          color: var(--accent);
+        }
+      }
+      details[open].collapsing summary {
+        color: var(--ink);
       }
       summary .icon {
         transition: transform 0.18s;
       }
-      details[open] summary .icon {
+      details[open]:not(.collapsing) summary .icon {
         transform: rotate(180deg);
       }
       #terms summary > span {
@@ -895,14 +981,11 @@
       .questions .icon {
         color: var(--accent);
       }
-      .questions details[open] summary {
-        color: var(--accent);
-      }
-      .questions details[open] .icon {
+      .questions details[open]:not(.collapsing) .icon {
         transform: none;
       }
-      .questions details[open] path:last-child {
-        display: none;
+      .questions details[open]:not(.collapsing) path:last-child {
+        opacity: 0;
       }
       .questions p {
         padding: 0 28px 21px 0;
@@ -1488,13 +1571,23 @@
           transform: rotate(180deg);
         }
         #access-info {
-          display: block;
+          display: grid;
+          grid-template-rows: 1fr;
           font-size: 14px;
-          padding: 2px 0 14px;
           line-height: 1.65;
         }
+        #access-info > span {
+          overflow: hidden;
+          min-height: 0;
+        }
+        #access-info > span::after {
+          display: block;
+          content: "";
+          height: 14px;
+        }
         .access-toggle[aria-expanded="false"] + #access-info {
-          display: none;
+          grid-template-rows: 0fr;
+          visibility: hidden;
         }
         .questions summary {
           font-size: 16px;
@@ -1606,6 +1699,67 @@
         }
         .foot {
           gap: 6px;
+        }
+      }
+      @media screen and (prefers-reduced-motion: no-preference) {
+        .header nav.tracked::after {
+          transition: transform 210ms ease-out, width 210ms ease-out;
+        }
+        .header nav a,
+        summary {
+          transition: color 180ms, transform 120ms;
+        }
+        .questions summary path:last-child {
+          transition: opacity 180ms;
+        }
+        #access-info {
+          transition: grid-template-rows 200ms ease, visibility 200ms;
+        }
+        .access-toggle .icon,
+        .profile-link .icon,
+        .timeline a .icon,
+        .compare-entry .icon,
+        a[download] .icon {
+          transition: transform 180ms ease-out;
+        }
+        :is(.profile-link, .timeline a):is(:active, :focus-visible) .icon {
+          transform: translate(2px, -2px);
+        }
+        a[download]:is(:active, :focus-visible) .icon {
+          transform: translateY(2px);
+        }
+        .compare-entry button:is(:active, :focus-visible) .icon {
+          transform: translateX(3px);
+        }
+        summary:active,
+        .header nav a:active {
+          transform: translateY(1px);
+        }
+        .copy-ask[data-state="done"] .icon {
+          animation: check-in 220ms ease-out;
+        }
+        @keyframes check-in {
+          from { opacity: 0.3; transform: scale(0.7); }
+          70% { transform: scale(1.1); }
+        }
+        @media (hover: hover) {
+          :is(.profile-link, .timeline a):hover .icon {
+            transform: translate(2px, -2px);
+          }
+          a[download]:hover .icon {
+            transform: translateY(2px);
+          }
+          .compare-entry button:hover .icon {
+            transform: translateX(3px);
+          }
+          tbody tr,
+          tbody td:last-child,
+          .category .icon {
+            transition: color 160ms, background 160ms, font-weight 160ms, transform 160ms;
+          }
+          tbody tr:hover .category .icon {
+            transform: scale(1.12);
+          }
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -2237,6 +2391,7 @@
         .note-ref,
         .reading-hint,
         .rate-guide,
+        .compare-entry:not([hidden]),
         .plan-benefit,
         #terms summary small,
         #estimate,
@@ -2390,7 +2545,7 @@
           <a class="brand" href="#top" aria-label="Better Call JW 맨 위로" lang="en"
             ><span>Better</span> <span>Call JW</span></a
           ><svg
-            class="smartphone"
+            class="smartphone ringing"
             aria-hidden="true"
             viewBox="0 0 168 148"
             fill="none"
@@ -2407,11 +2562,10 @@
                 <path d="m69 64-9 9 9 9m27-18 9 9-9 9" stroke="var(--cover-ink)" />
                 <path d="m87 57-9 32" stroke="currentColor" />
               </g>
-              <path
-                d="M32 39q-14 15 0 30M19 28Q-6 54 19 80m113-41q14 15 0 30m13-41q25 26 0 52"
-                stroke="currentColor"
-                stroke-width="5.5"
-              />
+              <g stroke="currentColor" stroke-width="5.5">
+                <path class="wave" d="M32 39q-14 15 0 30M132 39q14 15 0 30" />
+                <path class="wave outer" d="M19 28Q-6 54 19 80M145 28q25 26 0 52" />
+              </g>
             </g>
           </svg>
         </div>
@@ -2577,6 +2731,13 @@
             <strong>어떤 지원이 필요한지 모르셔도 괜찮습니다.</strong>
             증상과 요청 내용을 알려주시면 작업 전에 지원 유형과 예상 비용을 안내합니다.
           </p>
+          <div class="compare-entry" hidden>
+            <span>건별과 구독 중 어떤 쪽이 유리할까요?</span>
+            <button type="button">
+              내 조건으로 요금 비교하기
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7" /></svg>
+            </button>
+          </div>
         </section>
         <section id="plans" class="plans" aria-labelledby="plans-title">
           <div class="heading">
@@ -2690,9 +2851,11 @@
                 border-color 0.16s,
                 transform 0.16s;
             }
-            button:active:not(:disabled),
-            summary:active {
-              transform: translateY(1px);
+            @media (prefers-reduced-motion: no-preference) {
+              button:active:not(:disabled),
+              summary:active {
+                transform: translateY(1px);
+              }
             }
             button:disabled {
               opacity: 0.5;
@@ -2921,6 +3084,7 @@
             .footer strong {
               font-size: 15px;
               font-weight: 650;
+              text-wrap: balance;
             }
             .copy {
               flex: none;
@@ -2929,6 +3093,21 @@
             }
             .copy[data-state="success"] {
               color: var(--ok);
+            }
+            @media (prefers-reduced-motion: no-preference) {
+              .quote.changed b {
+                animation: amount-in 240ms ease-out;
+              }
+              .quote.promoted span,
+              .copy[data-state="success"] i {
+                animation: confirm 220ms ease-out;
+              }
+              @keyframes amount-in {
+                from { opacity: 0.35; transform: translateY(5px); }
+              }
+              @keyframes confirm {
+                from { opacity: 0.4; transform: translateX(-4px); }
+              }
             }
             .copy[data-state="loading"] svg {
               animation: spin 0.9s linear infinite;
@@ -3600,6 +3779,12 @@
                 "기본료 " + cash(r.fee) + (r.over ? " + 초과 요금 " + cash(r.extra) + "(" + time(r.over) + ")" : "")
               );
             }
+            function comparison({ bestSub, best, diff }) {
+              if (!bestSub) return "구독 중에도 건별로 청구하는 작업입니다.";
+              if (!diff) return "두 요금이 같습니다.";
+              const option = best.id ? best.name + " 구독" : best.name;
+              return option + "이 월 " + cash(diff) + " 저렴합니다.";
+            }
             function detailsFor(d) {
               const lines = d.jobs.map((j, i) => [
                 (d.jobs.length > 1 ? i + 1 + ". " : "") + names[j.kind] + " (건별 기준)",
@@ -3678,6 +3863,7 @@
                   time(d.actual) +
                   " / " +
                   (state.visits ? "방문 " + state.visits + "회" : "원격"),
+                comparison(d),
                 ...lines.map(([a, b]) => a + "  " + b),
                 ...(d.eligibleCount > 1 ? [parallelNote] : []),
                 ...why,
@@ -3729,6 +3915,14 @@
             }
 
             let firstOpen = true;
+            const entry = document.querySelector(".compare-entry");
+            entry.querySelector("button").addEventListener("click", () => {
+              const wasOpen = calculator.open;
+              calculator.open = true;
+              $("#calculator > summary").focus({ preventScroll: true });
+              if (wasOpen) revealCalculator();
+            });
+            entry.hidden = false;
             calculator.addEventListener("toggle", () => {
               const animate = firstOpen && calculator.open && !matchMedia("(prefers-reduced-motion: reduce)").matches;
               sentence.classList.toggle("introduce", animate);
@@ -3786,8 +3980,8 @@
               const types = new Set(affected.map((job) => names[job.kind] + " " + time(job.min)));
               return "건별 최소 시간 적용 (" + [...types].join(", ") + ")";
             }
-            function renderResult(d) {
-              const { best, bestSub, direct, diff } = d;
+            function renderResult(d, previous) {
+              const { best, bestSub, direct } = d;
               const quotes = $("#quotes");
               quotes.replaceChildren();
               $("#result").classList.toggle("single", !bestSub);
@@ -3813,6 +4007,12 @@
                   month.textContent = "월";
                   value.prepend(month, " ");
                 } else line.classList.toggle("long", value.textContent.length > 8);
+                if (previous) {
+                  const prior = r.id ? previous.bestSub : previous.direct;
+                  if (prior?.cost !== r.cost) line.classList.add("changed");
+                  if (r.cost === best.cost && (prior?.id !== r.id || prior.cost !== previous.best.cost))
+                    line.classList.add("promoted");
+                }
                 line.append(label, value);
                 quotes.append(line);
                 if (r === direct) {
@@ -3825,14 +4025,7 @@
                   }
                 }
               }
-              textAt(
-                "#delta",
-                !bestSub
-                  ? "구독 중에도 건별로 청구하는 작업입니다."
-                  : diff
-                    ? "월 " + cash(diff) + " 차이"
-                    : "두 요금이 같습니다",
-              );
+              textAt("#delta", comparison(d));
               const notes = [];
               if (bestSub?.over) {
                 notes.push(
@@ -3851,6 +4044,7 @@
               $("#note").hidden = !notes.length;
               textAt("#note", notes.join(" "));
             }
+            let lastResult = null;
             function refresh() {
               version++;
               clearTimeout(messageTimer);
@@ -3859,6 +4053,8 @@
               $("#reason").hidden = $("#result").hidden = !hasWork;
               $("#empty").hidden = hasWork;
               const result = hasWork ? calc(state.rows, state.visits) : null;
+              const previous = lastResult;
+              lastResult = result;
               draft = result ? detailsFor(result) : "";
               setCopy($(".copy"), "default");
               if (!result) {
@@ -3868,7 +4064,7 @@
                 textAt("#live", $("#empty").textContent);
                 return;
               }
-              renderResult(result);
+              renderResult(result, previous);
               if ($("#calculator").open)
                 messageTimer = setTimeout(
                   () =>
@@ -4428,9 +4624,11 @@
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </button>
                 <span id="access-info">
-                  <button type="button" class="term" aria-describedby="term-github">GitHub</button>
-                  저장소는 비공개로 유지해 주세요. 작업에 필요한 코드만 정해진 기간 동안 볼 수 있도록 열람 권한을
-                  주시면 됩니다.
+                  <span>
+                    <button type="button" class="term" aria-describedby="term-github">GitHub</button>
+                    저장소는 비공개로 유지해 주세요. 작업에 필요한 코드만 정해진 기간 동안 볼 수 있도록 열람 권한을
+                    주시면 됩니다.
+                  </span>
                 </span>
               </p>
             </article>
@@ -4684,11 +4882,33 @@
       </div>
     </footer>
     <script>
-      const links = Array.from(document.querySelectorAll("nav a"));
+      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+      const phone = document.querySelector(".smartphone");
+      phone.addEventListener("animationend", (event) => {
+        if (event.animationName === "ring") phone.classList.remove("ringing");
+      });
+      phone.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse" && !reduceMotion.matches) phone.classList.add("ringing");
+      });
+
+      const nav = document.querySelector("nav");
+      const links = Array.from(nav.querySelectorAll("a"));
       const destinations = links.map((a) => document.getElementById(a.hash.slice(1)));
       const menu = document.querySelector(".header");
       let waiting = false;
       let lastActive = -1;
+      function moveMarker() {
+        const current = nav.querySelector("[aria-current]").getBoundingClientRect();
+        const inset = matchMedia("(max-width: 760px)").matches ? current.width * 0.12 : 0;
+        nav.style.setProperty("--marker-left", current.left - nav.getBoundingClientRect().left + inset + "px");
+        nav.style.setProperty("--marker-width", current.width - 2 * inset + "px");
+        nav.classList.add("tracked");
+      }
+      if (window.ResizeObserver) {
+        const menuObserver = new ResizeObserver(moveMarker);
+        menuObserver.observe(nav);
+        links.forEach((link) => menuObserver.observe(link));
+      } else window.addEventListener("resize", moveMarker);
       function updateSection() {
         waiting = false;
         const edge = menu.offsetHeight;
@@ -4704,6 +4924,7 @@
           if (active === i) link.setAttribute("aria-current", "location");
           else link.removeAttribute("aria-current");
         });
+        moveMarker();
       }
       function refreshMenu() {
         if (waiting) return;
@@ -4770,8 +4991,43 @@
       })();
 
       const sections = document.querySelectorAll("details");
+      // 닫히는 동안에만 본문을 유지하고, 연속 조작은 현재 높이에서 반대로 이어 간다.
+      for (const section of sections) {
+        const summary = section.querySelector("summary");
+        let animation;
+        summary.addEventListener("click", (event) => {
+          if (reduceMotion.matches || !section.animate) return;
+          event.preventDefault();
+          const closing = section.open && !section.classList.contains("collapsing");
+          const height = () => section.getBoundingClientRect().height;
+          const from = height();
+          animation?.cancel();
+          section.classList.toggle("collapsing", closing);
+          section.open = true;
+          const to = closing
+            ? summary.getBoundingClientRect().height + section.offsetHeight - section.clientHeight
+            : height();
+          animation = section.animate(
+            { height: [from + "px", to + "px"], overflow: ["clip", "clip"] },
+            { duration: 200, easing: "ease" },
+          );
+          animation.onfinish = () => {
+            section.open = !closing;
+            section.classList.remove("collapsing");
+            animation = null;
+            refreshMenu();
+          };
+        });
+      }
       let openedForPrint = [];
       window.addEventListener("beforeprint", () => {
+        for (const section of sections) {
+          section.getAnimations?.().forEach((animation) => animation.cancel());
+          if (section.classList.contains("collapsing")) {
+            section.open = false;
+            section.classList.remove("collapsing");
+          }
+        }
         openedForPrint = [...sections].filter((section) => !section.open);
         openedForPrint.forEach((section) => (section.open = true));
       });
