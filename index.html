@@ -2326,6 +2326,7 @@
             [type="range"] {
               cursor: pointer;
               touch-action: manipulation;
+              -webkit-tap-highlight-color: transparent;
             }
             button,
             summary {
@@ -2399,9 +2400,7 @@
             .workspace > * {
               min-width: 0;
             }
-            .settings {
-              padding: 2px 0;
-            }
+
             legend,
             .fl > label,
             .more-grid .fl > span {
@@ -2434,6 +2433,8 @@
               display: flex;
               align-items: center;
               justify-content: center;
+              text-align: center;
+              line-height: 1.35;
               flex-direction: column;
               min-height: 88px;
               gap: 7px;
@@ -2535,7 +2536,7 @@
               font-weight: 560;
             }
             .presets {
-              grid-template-columns: repeat(5, minmax(0, 1fr));
+              grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(74px, 1.25fr);
               gap: 7px;
             }
             .presets button,
@@ -2564,6 +2565,8 @@
               outline-offset: 3px;
             }
             .custom input::placeholder {
+              font-size: 13px;
+              letter-spacing: -0.035em;
               color: var(--muted);
               opacity: 1;
             }
@@ -2575,7 +2578,8 @@
             }
             .custom.on input {
               text-align: right;
-              width: 4ch;
+              width: 4.4ch;
+              font-variant-numeric: tabular-nums;
             }
             .custom:has([aria-invalid="true"]) {
               border-color: var(--bad);
@@ -2621,7 +2625,7 @@
             }
             .more-grid select {
               background: var(--surface);
-              font-size: 15px;
+              font-size: 16px;
               min-height: 44px;
               border-radius: 8px;
               border: 1px solid var(--rule);
@@ -2636,6 +2640,7 @@
               color: var(--muted);
             }
             .panel {
+              container-type: inline-size;
               border-radius: 16px;
               background: var(--panel);
               color: var(--cover-ink);
@@ -2876,7 +2881,6 @@
               .custom {
                 padding: 0 3px;
               }
-              .custom input,
               .custom span {
                 font-size: 14px;
               }
@@ -2939,9 +2943,6 @@
               .stepper output {
                 min-width: 41px;
               }
-              .custom.on input {
-                font-size: 13px;
-              }
             }
             @media (prefers-reduced-motion: reduce) {
               *,
@@ -2953,31 +2954,11 @@
               }
             }
 
-            .custom input:placeholder-shown {
-              letter-spacing: -0.045em;
-              font-size: 14px;
-            }
-            @media (max-width: 420px) {
-              .custom input:placeholder-shown {
-                font-size: 12px;
-              }
-              .custom input:focus {
-                font-size: 16px;
-              }
-            }
-            @media (max-width: 350px) {
-              .custom input:placeholder-shown {
-                font-size: 11px;
-              }
-              .custom input:focus {
-                font-size: 16px;
-              }
-            }
             #price {
               white-space: nowrap;
             }
             #price.long {
-              font-size: clamp(25px, 7.4vw, 45px);
+              font-size: clamp(22px, 10.3cqi, 45px);
             }
             .rate .money {
               font-variant-numeric: tabular-nums;
@@ -2990,34 +2971,19 @@
                 gap: 7px;
               }
             }
-            @media (max-width: 375px) {
-              .custom.on {
-                padding-inline: 1px;
-              }
-              .custom.on input {
-                font-size: 13px;
-              }
-              .custom.on span {
-                font-size: 12px;
-              }
-            }
-            @media (min-width: 801px) and (max-width: 940px) {
+            @container (max-width: 360px) {
               .presets {
                 gap: 5px;
-                grid-template-columns: repeat(4, 1fr) 1.22fr;
               }
               .custom {
                 padding: 0 3px;
               }
-              .custom input,
-              .custom span {
-                font-size: 14px;
-              }
-              .custom input:placeholder-shown {
-                font-size: 13px;
-              }
+              .custom span,
               .presets button {
                 font-size: 14px;
+              }
+              #service label {
+                font-size: clamp(12.5px, 4.2cqi, 15px);
               }
             }
             .custom:has([aria-invalid="true"]) {
@@ -3077,9 +3043,7 @@
             .workspace {
               margin: 7px 0 16px;
             }
-            .settings {
-              padding: 2px 0;
-            }
+
             .extra summary {
               min-height: 54px;
             }
@@ -3094,6 +3058,13 @@
               padding: 0 0 12px;
               color: var(--muted);
               font-size: 15px;
+            }
+            .meta .reset {
+              grid-area: 1 / 2;
+              justify-self: end;
+            }
+            #reason {
+              grid-area: 1 / 1;
             }
             #reason summary {
               width: max-content;
@@ -3186,12 +3157,6 @@
               .meta {
                 font-size: 14px;
                 padding-bottom: 6px;
-                position: relative;
-              }
-              .meta .reset {
-                position: absolute;
-                right: 0;
-                top: 0;
               }
               #reason {
                 grid-column: 1/-1;
@@ -3282,37 +3247,60 @@
               line-height: 1.6;
               color: var(--muted);
             }
+            .settings {
+              container-type: inline-size;
+            }
             .mixed-hint {
-              margin-top: 11px;
+              margin: 10px 0 14px;
+              text-wrap: balance;
             }
-            #detailed {
-              margin-top: 17px;
+            #notice {
+              background: var(--soft);
+              padding: 20px;
+              border-radius: 12px;
+              font-size: 15px;
+              text-align: center;
             }
-            #detailed[open] {
-              margin-top: 0;
-              border: 0;
+            #detailed summary {
+              justify-content: space-between;
+              gap: 10px;
             }
-            #detailed[open] summary,
-            #addWork {
+            .modeTitle {
+              font-weight: 705;
+              font-size: 18px;
+            }
+            .modeSwitch {
+              display: inline-flex;
+              align-items: center;
+              gap: 6px;
               color: var(--accent);
+              font-size: 15px;
             }
-            #detailed[open] summary {
-              min-height: 44px;
+            #detailed[open] [data-icon="list"] {
+              display: none;
+            }
+            #detailed[open] .detail-help {
+              margin: 2px 0 10px;
+              text-wrap: balance;
+            }
+            #service {
+              margin-top: 4px;
             }
             #more {
               margin-top: 0;
             }
-            #workItems {
-              margin-top: 13px;
-            }
             .work {
               display: grid;
-              grid-template-columns: minmax(0, 1.65fr) minmax(82px, 1fr) minmax(56px, 0.64fr) 44px;
+              grid-template-columns: minmax(0, 1fr) 92px 62px 62px;
               gap: 8px;
               align-items: end;
+              padding: 12px 0;
+              border-top: 1px solid var(--line);
             }
-            .work + .work {
-              margin-top: 12px;
+            .rowNumber {
+              font-weight: 720;
+              color: var(--ink);
+              margin-right: 7px;
             }
             .work label {
               min-width: 0;
@@ -3335,8 +3323,7 @@
               font-weight: 550;
             }
             .work select {
-              padding: 0 4px;
-              font-size: 14px;
+              padding-inline: 6px;
             }
             .work input {
               text-align: right;
@@ -3346,18 +3333,22 @@
             }
             .remove {
               height: 44px;
+              min-width: 60px;
+              gap: 4px;
+              font-size: 14px;
               color: var(--muted);
               border-radius: 8px;
             }
             .remove svg {
-              width: 19px;
-              height: 19px;
+              width: 17px;
+              height: 17px;
             }
             .listFooter {
               gap: 10px;
-              margin: 12px 0 16px;
+              margin: 4px 0 14px;
             }
             #addWork {
+              color: var(--accent);
               flex: none;
               border: 1px dashed var(--rule);
               border-radius: 8px;
@@ -3380,27 +3371,24 @@
                 color: var(--accent);
               }
             }
-            @media (min-width: 801px) and (max-width: 1100px), (max-width: 470px) {
-              .work {
-                grid-template-columns: 1fr 1fr 44px;
-                padding: 12px 0;
-                border-top: 1px solid var(--line);
+            @container (max-width: 440px) {
+              .modeTitle {
+                font-size: 16px;
               }
-              .work + .work {
-                margin-top: 0;
+              .modeSwitch {
+                font-size: 14px;
+              }
+              .work {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px 12px;
               }
               .kindField {
-                grid-column: 1/3;
-              }
-              .work label:last-of-type {
-                grid-column: 2/-1;
+                grid-area: 1 / 1 / 2 / -1;
+                margin-right: 68px;
               }
               .remove {
-                grid-row: 1;
-                grid-column: 3;
-              }
-              .listFooter {
-                margin-top: 2px;
+                grid-area: 1 / 2;
+                justify-self: end;
               }
             }
             .estimate-scope {
@@ -3448,9 +3436,6 @@
               .estimate-scope {
                 font-size: 13px;
               }
-              #detailed {
-                margin-top: 12px;
-              }
               #settlement {
                 order: 2;
                 font-size: 13px;
@@ -3458,9 +3443,6 @@
               }
               .surcharge {
                 font-size: 13px;
-              }
-              .work {
-                gap: 6px;
               }
               .listFooter {
                 margin-bottom: 10px;
@@ -3473,9 +3455,6 @@
               }
               .rate .money {
                 font-size: 14px;
-              }
-              #price.long {
-                font-size: clamp(25px, 7.8vw, 36px);
               }
             }
             @media (max-width: 365px) {
@@ -3492,9 +3471,42 @@
             </summary>
             <div class="workspace">
               <section class="settings" aria-label="작업 조건">
+                <details id="detailed">
+                  <summary>
+                    <span class="modeTitle" aria-hidden="true">지원 유형</span>
+                    <span class="modeSwitch">
+                      <i data-icon="list"></i><span id="detailHint">상세 계산</span><i data-icon="chev"></i>
+                    </span>
+                  </summary>
+                  <p class="detail-help">지원 유형과 건당 시간이 같으면 한 줄에 건수만 합쳐 입력하세요.</p>
+                  <div id="workItems"></div>
+                  <template id="workTemplate">
+                    <fieldset class="work">
+                      <legend class="sr"></legend>
+                      <label class="kindField"
+                        ><span><span class="rowNumber" aria-hidden="true"></span>지원 유형</span>
+                        <select class="kind"></select
+                      ></label>
+                      <label
+                        >건당 시간(분)<input type="text" class="mins" inputmode="numeric" autocomplete="off"
+                      /></label>
+                      <label
+                        >건수<input type="text" class="qty" inputmode="numeric" autocomplete="off"
+                      /></label>
+                      <button type="button" class="remove" aria-label="작업 삭제"></button>
+                    </fieldset>
+                  </template>
+                  <p role="alert" hidden id="workError">
+                    건당 시간은 1~1,440분, 건수는 1~999건 사이의 정수로 입력해 주세요.
+                  </p>
+                  <div class="fl listFooter">
+                    <button id="addWork" type="button"><i data-icon="plus"></i>작업 추가</button>
+                    <span id="workTotal"></span>
+                  </div>
+                </details>
                 <div id="simple">
                   <fieldset class="services">
-                    <legend>지원 유형</legend>
+                    <legend class="sr">지원 유형</legend>
                     <div id="service">
                       <label
                         ><input type="radio" name="kind" value="0" checked /><i data-icon="chat"></i>기술
@@ -3545,46 +3557,13 @@
                       >
                     </div>
                     <p id="invalid" role="alert" hidden>
-                      시간은 1~1,440분 사이의 정수로 입력해 주세요. 요금은 직전에 적용한 시간을 기준으로
-                      표시합니다.
+                      1~1,440분 사이의 정수를 입력해 주세요.
                     </p>
                   </div>
                   <p class="mixed-hint">
-                    작업마다 걸리는 시간이 다르면 ‘상세 계산’에 나눠 입력해 주세요. 평균 시간을 입력하면 건별
-                    요금이 실제보다 낮게 나올 수 있습니다.
+                    시간이 다른 작업은 상세 계산에 나눠 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수 있습니다.
                   </p>
                 </div>
-                <details class="extra" id="detailed">
-                  <summary>
-                    <i data-icon="list"></i><span>상세 계산</span><em id="detailHint">작업별로 입력</em
-                    ><i data-icon="chev"></i>
-                  </summary>
-                  <p class="detail-help">
-                    지원 유형과 건당 시간이 같으면 건수를 합쳐 한 줄에 입력해 주세요. 긴급 작업은 ‘당일 긴급
-                    대응’과 ‘심야 또는 휴일 긴급 대응’ 중 하나만 선택해 주세요.
-                  </p>
-                  <div id="workItems"></div>
-                  <template id="workTemplate">
-                    <fieldset class="work">
-                      <legend class="sr"></legend>
-                      <label class="kindField">지원 유형<select class="kind"></select></label>
-                      <label
-                        >건당 시간(분)<input type="text" class="mins" inputmode="numeric" autocomplete="off"
-                      /></label>
-                      <label
-                        >건수<input type="text" class="qty" inputmode="numeric" autocomplete="off"
-                      /></label>
-                      <button type="button" class="remove" aria-label="작업 삭제"></button>
-                    </fieldset>
-                  </template>
-                  <p role="alert" hidden id="workError">
-                    건당 시간은 1~1,440분, 건수는 1~999건 사이의 정수로 입력해 주세요.
-                  </p>
-                  <div class="fl listFooter">
-                    <button id="addWork" type="button"><i data-icon="plus"></i>작업 추가</button>
-                    <span id="workTotal"></span>
-                  </div>
-                </details>
                 <details class="extra" id="more">
                   <summary>
                     <i data-icon="tune"></i><span id="moreTitle">출장과 긴급 대응</span
@@ -3607,13 +3586,11 @@
                         ><button class="plus" aria-label="방문 1회 늘리기"><i data-icon="plus"></i></button>
                       </div>
                     </div>
-                    <p>출장비는 방문 1회당 15만 원입니다. 긴급 대응은 일정과 요금에 미리 합의해야 합니다.</p>
+                    <p>방문 1회당 15만 원이 추가됩니다. 긴급 대응은 일정과 요금을 미리 협의합니다.</p>
                   </div>
                 </details>
               </section>
-              <p id="invalidDetail" role="status" hidden>
-                입력 범위에 맞게 시간과 건수를 수정하면 예상 요금이 다시 표시됩니다.
-              </p>
+              <p id="notice" role="status" hidden></p>
               <section class="panel" id="result" aria-label="요금 비교 결과">
                 <div class="upper">
                   <div class="eyeline">
@@ -4037,9 +4014,9 @@
               rows.forEach((row, i) => {
                 const title = "작업 " + (i + 1);
                 row.querySelector("legend").textContent = title;
+                row.querySelector(".rowNumber").textContent = title;
                 const btn = row.querySelector(".remove");
                 btn.setAttribute("aria-label", title + " 삭제");
-                setDisabled(btn, rows.length === 1);
               });
             }
             function addRow(job) {
@@ -4050,15 +4027,16 @@
               row.querySelector(".mins").value = job.minutes;
               row.querySelector(".qty").value = job.n;
               const remove = row.querySelector(".remove");
-              remove.innerHTML = icon("trash");
+              remove.innerHTML = icon("trash") + "삭제";
               remove.addEventListener("click", () => {
                 const next = row.nextElementSibling || row.previousElementSibling;
-                if (!next) return;
                 row.remove();
                 edited = true;
                 updateRowNames();
                 refresh();
-                next.querySelector(".kind").focus();
+                const target = next ? next.querySelector(".kind") : $("#addWork");
+                target.focus({ preventScroll: true });
+                target.scrollIntoView({ block: "nearest", behavior: "instant" });
               });
               workItems.append(row);
               updateRowNames();
@@ -4068,31 +4046,29 @@
               const active = detailed.open;
               if (active && !edited) {
                 workItems.replaceChildren();
-                addRow(simpleWork());
+                addRow({ ...simpleWork(), minutes: manual.value.trim() || state.minutes });
               }
               $("#simple").hidden = active;
               $("#urgency").hidden = active;
-              textAt("#detailHint", active ? "간편 계산으로 돌아가기" : "작업별로 입력");
+              textAt(".modeTitle", active ? "작업 목록" : "지원 유형");
+              textAt("#detailHint", active ? "간편 계산으로 돌아가기" : "상세 계산");
               textAt("#moreTitle", active ? "출장비" : "출장과 긴급 대응");
               refresh();
             }
-            detailed.addEventListener("toggle", () => {
-              syncMode();
-              if ($("#calculator").open && $("#calculator").getBoundingClientRect().top < 0)
-                $("#calculator").scrollIntoView({ block: "start", behavior: "instant" });
-            });
+            detailed.addEventListener("toggle", syncMode);
             $("#addWork").addEventListener("click", () => {
               edited = true;
               const row = addRow({ kind: 0, minutes: 30, n: 1 });
               refresh();
-              row.querySelector(".kind").focus();
+              row.querySelector(".kind").focus({ preventScroll: true });
+              row.scrollIntoView({ block: "nearest", behavior: "instant" });
             });
             workItems.addEventListener("input", () => {
               edited = true;
               refresh();
             });
             function activeRows() {
-              if (!detailed.open) return [simpleWork()];
+              if (!detailed.open) return manual.getAttribute("aria-invalid") === "true" ? null : [simpleWork()];
               let ok = true;
               const rows = $$(".work").map((row) => {
                 function readNumber(selector, max) {
@@ -4136,7 +4112,7 @@
               $$("[data-min]").forEach((el) =>
                 el.setAttribute("aria-pressed", String(!$("#minutes").value && minutes === +el.dataset.min)),
               );
-              textAt("#timeHint", "월 " + time(n * minutes));
+              textAt("#timeHint", manual.getAttribute("aria-invalid") === "true" ? "" : "월 " + time(n * minutes));
               textAt(
                 "#addons",
                 [
@@ -4147,13 +4123,21 @@
                   .join(" / "),
               );
               const rows = activeRows();
-              $("#result").hidden = !rows;
-              $("#reason").hidden = !rows;
-              $("#invalidDetail").hidden = !!rows;
-              if (!rows) {
+              const ready = !!rows?.length;
+              $("#result").hidden = !ready;
+              $("#reason").hidden = !ready;
+              $("#notice").hidden = ready;
+              if (!ready) {
                 draft = "";
-                textAt("#workTotal", "");
-                textAt("#live", "건당 시간과 건수를 확인해 주세요.");
+                setCopy($(".copy"), "default");
+                textAt("#workTotal", rows ? "작업 없음" : "");
+                textAt("#live", "");
+                textAt(
+                  "#notice",
+                  rows
+                    ? "작업을 추가하면 예상 요금이 표시됩니다."
+                    : "입력값을 수정하면 예상 요금이 다시 표시됩니다.",
+                );
                 return;
               }
               const result = calc(rows, visits);
@@ -4191,12 +4175,7 @@
                 error: "직접 복사",
               }[status];
               el.setAttribute("aria-busy", String(status === "loading"));
-              setDisabled(
-                el,
-                status === "loading" ||
-                  !draft ||
-                  (!detailed.open && $("#minutes").getAttribute("aria-invalid") === "true"),
-              );
+              setDisabled(el, status === "loading" || !draft);
             }
             async function copy(el) {
               const before = version,
@@ -4250,7 +4229,6 @@
             function valid(flag) {
               manual.setAttribute("aria-invalid", String(!flag));
               $("#invalid").hidden = flag;
-              $$(".copy").forEach((el) => setDisabled(el, !flag));
               $(".custom").classList.toggle("on", !!manual.value);
             }
             function edit(blur) {
@@ -4262,7 +4240,8 @@
                 return;
               }
               if (!/^\d{1,4}$/.test(v) || +v < 1 || +v > 1440) {
-                if (blur || manual.getAttribute("aria-invalid") === "true") valid(false);
+                valid(false);
+                refresh();
                 return;
               }
               valid(true);
