@@ -2272,47 +2272,33 @@
           <style>
             :host {
               display: block;
+              container-type: inline-size;
               margin-top: 30px;
               color: var(--ink);
               line-height: 1.5;
-              --rule: #cecac2;
-              --light: #d5d2ca;
-              --bad: #a42c11;
-              --ok: #a1e5c5;
-              --ease: cubic-bezier(0.22, 0.75, 0.26, 1);
+              overflow-wrap: anywhere;
+              --edge: #948f85;
+              --error: #a42c11;
+              --ok: #236647;
             }
             * {
               box-sizing: border-box;
             }
+            [hidden],
+            #calculator:not([open]) .whenOpen,
+            #calculator[open] .whenClosed {
+              display: none !important;
+            }
             h2,
             p,
-            fieldset,
-            legend {
+            button {
               margin: 0;
               padding: 0;
               border: 0;
             }
-            fieldset {
-              min-width: 0;
-            }
-            h2 {
-              font-size: 23px;
-              letter-spacing: -0.043em;
-              font-weight: 740;
-            }
-            i {
-              line-height: 0;
-              font-style: normal;
-              flex-shrink: 0;
-            }
-            i svg {
-              display: block;
-              width: 1.2em;
-              height: 1.2em;
-            }
             input,
-            select,
             button,
+            select,
             textarea {
               font: inherit;
               color: inherit;
@@ -2320,44 +2306,37 @@
               min-width: 0;
             }
             button,
-            summary,
-            label:has([type="radio"]),
-            select,
-            [type="range"] {
-              cursor: pointer;
-              touch-action: manipulation;
-              -webkit-tap-highlight-color: transparent;
-            }
-            button,
             summary {
-              padding: 0;
-              border: 0;
-              background: none;
-              display: flex;
+              display: inline-flex;
               align-items: center;
               justify-content: center;
               gap: 7px;
-              min-height: 44px;
               font-weight: 610;
+              background: none;
+              cursor: pointer;
+              min-height: 44px;
+              min-width: 44px;
+              white-space: nowrap;
+              touch-action: manipulation;
+              -webkit-tap-highlight-color: transparent;
               transition:
-                color 0.15s,
-                background 0.15s,
-                border-color 0.15s,
-                transform 0.15s;
+                color 0.16s,
+                background 0.16s,
+                border-color 0.16s,
+                transform 0.16s;
             }
-            button:active:not(:disabled) {
-              transform: translateY(1px) scale(0.98);
+            button:active:not(:disabled),
+            summary:active {
+              transform: translateY(1px);
+            }
+            button:disabled {
+              opacity: 0.5;
+              cursor: not-allowed;
             }
             :focus-visible {
               outline: 3px solid var(--accent);
               outline-offset: 3px;
-            }
-            .panel :focus-visible {
-              outline-color: var(--highlight);
-            }
-            button:disabled {
-              cursor: not-allowed;
-              opacity: 0.38;
+              border-radius: 6px;
             }
             summary {
               list-style: none;
@@ -2365,11 +2344,18 @@
             summary::-webkit-details-marker {
               display: none;
             }
-            [hidden] {
-              display: none !important;
+            i {
+              display: inline-flex;
+              flex: none;
+              font-style: normal;
             }
-            .sr,
-            [type="radio"] {
+            svg {
+              width: 1.2em;
+              height: 1.2em;
+              display: block;
+              flex: none;
+            }
+            .sr {
               position: absolute;
               overflow: hidden;
               clip-path: inset(50%);
@@ -2377,824 +2363,573 @@
               height: 1px;
               white-space: nowrap;
             }
-            .fl,
-            .eyeline,
-            .bestName,
-            .big,
-            .footnote {
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
+            #calculator {
+              border-block: 1px solid var(--line);
             }
-            .reset {
-              font-size: 15px;
-              color: var(--muted);
-              padding: 0 5px;
-            }
-            .workspace {
-              display: grid;
-              grid-template-columns: 0.93fr 1.07fr;
-              gap: clamp(38px, 6vw, 90px);
-              align-items: start;
-            }
-            .workspace > * {
-              min-width: 0;
-            }
-
-            legend,
-            .fl > label,
-            .more-grid .fl > span {
-              font-size: 18px;
-              font-weight: 705;
-              letter-spacing: -0.035em;
-            }
-            #service,
-            .presets {
-              display: grid;
-              grid-template-columns: repeat(3, 1fr);
-              gap: 9px;
-              margin-top: 14px;
-            }
-            #service label,
-            .presets button,
-            .custom {
-              border: 1px solid var(--rule);
-              border-radius: 9px;
-              background: var(--surface);
-              font-size: 15.5px;
-              font-weight: 600;
-              transition:
-                background 0.18s,
-                border-color 0.18s,
-                color 0.18s;
-            }
-            #service label {
-              position: relative;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              text-align: center;
-              line-height: 1.35;
-              flex-direction: column;
-              min-height: 88px;
-              gap: 7px;
-            }
-            #service i svg {
-              width: 26px;
-              height: 26px;
-              stroke-width: 1.75;
-            }
-            #service label:has(:focus-visible) {
-              outline: 3px solid var(--accent);
-              outline-offset: 3px;
-            }
-            #service label:has(:checked),
-            .presets button[aria-pressed="true"],
-            .custom:focus-within,
-            .custom.on {
-              color: var(--accent);
-              background: var(--pale);
-              border-color: var(--accent);
-              box-shadow: inset 0 0 0 0.6px var(--accent);
-              font-weight: 720;
-            }
-            #service label:active {
-              transform: translateY(1px);
-            }
-            .nrow,
-            .duration {
-              margin-top: 29px;
-            }
-            .stepper {
-              display: flex;
-              align-items: center;
-              gap: 4px;
-            }
-            .stepper button {
-              width: 44px;
-              background: var(--soft);
-              border-radius: 50%;
-            }
-            .stepper output {
-              display: block;
-              text-align: center;
-              min-width: 70px;
-              font-weight: 740;
-              font-size: 22px;
-              letter-spacing: -0.04em;
-            }
-            .rail input {
-              display: block;
+            .toggle {
               width: 100%;
-              height: 44px;
-              appearance: none;
-              background: transparent;
-              margin: 1px 0 0;
-              --progress: 21.74%;
-            }
-            .rail input::-webkit-slider-runnable-track {
-              height: 6px;
-              background: linear-gradient(90deg, var(--accent) var(--progress), #e3e0da var(--progress));
-              border-radius: 4px;
-            }
-            .rail input::-webkit-slider-thumb {
-              appearance: none;
-              width: 22px;
-              height: 22px;
-              border: 5px solid var(--accent);
-              border-radius: 50%;
-              background: var(--surface);
-              margin-top: -8px;
-              box-shadow: 0 1px 5px #4a241733;
-            }
-            .rail input::-moz-range-thumb {
-              width: 13px;
-              height: 13px;
-              background: white;
-              border: 5px solid var(--accent);
-              border-radius: 50%;
-            }
-            .rail input::-moz-range-track {
-              height: 6px;
-              background: linear-gradient(90deg, var(--accent) var(--progress), #e3e0da var(--progress));
-              border-radius: 4px;
-            }
-            .marks {
-              display: flex;
               justify-content: space-between;
-              margin-top: -5px;
-              color: var(--muted);
-              font-size: 13px;
-              font-weight: 510;
-            }
-            .marks span:nth-child(2) {
-              transform: translateX(-60%);
-            }
-            #timeHint {
-              color: var(--muted);
-              font-size: 14px;
-              font-weight: 560;
-            }
-            .presets {
-              grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(74px, 1.25fr);
-              gap: 7px;
-            }
-            .presets button,
-            .custom {
-              height: 48px;
-            }
-            .custom {
-              display: flex;
-              align-items: center;
-              justify-content: center;
-              cursor: text;
-              padding: 0 6px;
-              gap: 2px;
-            }
-            .custom input {
-              width: 100%;
-              border: none;
-              background: none;
-              outline: none;
-              text-align: center;
-              padding: 0;
-              font-size: 16px;
-            }
-            .custom:focus-within {
-              outline: 2px solid var(--accent);
-              outline-offset: 3px;
-            }
-            .custom input::placeholder {
-              font-size: 13px;
-              letter-spacing: -0.035em;
-              color: var(--muted);
-              opacity: 1;
-            }
-            .custom span {
-              display: none;
-            }
-            .custom.on span {
-              display: block;
-            }
-            .custom.on input {
-              text-align: right;
-              width: 4.4ch;
-              font-variant-numeric: tabular-nums;
-            }
-            .custom:has([aria-invalid="true"]) {
-              border-color: var(--bad);
-              color: var(--bad);
-              background: #fff1ef;
-            }
-            #invalid {
-              font-size: 14px;
-              color: var(--bad);
-              margin-top: 9px;
-            }
-            .extra {
-              border-top: 1px solid var(--line);
-              margin-top: 27px;
-            }
-            .extra summary,
-            #reason summary {
-              gap: 10px;
-              justify-content: start;
-              font-size: 16px;
-              font-weight: 640;
-            }
-            .extra summary {
+              gap: 5px;
               min-height: 65px;
+              padding-inline: 1px 6px;
+              font-size: clamp(18px, 5.5cqi, 23px);
+              letter-spacing: -0.042em;
+              line-height: 1.2;
+              font-weight: 745;
             }
-            summary em {
-              font-style: normal;
+            .toggle > span {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+            }
+            .toggle [data-icon="formula"],
+            #calculator:not([open]) .hint {
+              color: var(--accent);
+            }
+            .toggle .hint {
+              font-weight: 510;
+              letter-spacing: -0.025em;
               color: var(--muted);
               font-size: 14px;
-              font-weight: 480;
-              margin-left: auto;
-            }
-            [data-icon="chev"] {
-              transition: transform 0.22s var(--ease);
             }
             details[open] > summary [data-icon="chev"] {
               transform: rotate(180deg);
             }
-            .more-grid {
+            [data-icon="chev"] {
+              transition: transform 0.18s;
+            }
+            .layout {
               display: grid;
-              gap: 14px;
-              margin-bottom: 18px;
+              grid-template-columns: minmax(0, 1fr);
+              align-items: start;
+              gap: 12px;
+              padding: 6px 0 0;
             }
-            .more-grid select {
-              background: var(--surface);
-              font-size: 16px;
-              min-height: 44px;
-              border-radius: 8px;
-              border: 1px solid var(--rule);
-              padding: 0 8px;
+            #sentence {
+              font-size: clamp(19px, 6.3cqi, 28px);
+              line-height: 1.65;
+              font-weight: 630;
+              letter-spacing: -0.045em;
             }
-            .more-grid .fl > label,
-            .more-grid .fl > span {
-              font-size: 15px;
+            #sentence > span {
+              display: inline-block;
+              white-space: nowrap;
             }
-            .more-grid p {
-              font-size: 14px;
+            #sentence .month,
+            #sentence.long .service {
+              display: block;
+            }
+            #sentence.long .service {
+              font-size: 0.87em;
+            }
+            #sentence button {
+              font-size: inherit;
+              color: var(--accent);
+              height: 2em;
+              padding-inline: 4px;
+              margin-inline: 1px;
+              position: relative;
+              vertical-align: baseline;
+              font-weight: 735;
+              isolation: isolate;
+            }
+            #sentence button:after {
+              position: absolute;
+              inset: 2px 0 3px;
+              content: "";
+              border-radius: 6px;
+              z-index: -1;
+              background: var(--pale);
+              border-bottom: 2px solid currentColor;
+            }
+            .controls {
+              display: flex;
+              gap: 24px;
+              padding-top: 7px;
+              margin-top: 8px;
+            }
+            .controls button,
+            #reset,
+            .copy,
+            #clearWork {
               color: var(--muted);
-            }
-            .panel {
-              container-type: inline-size;
-              border-radius: 16px;
-              background: var(--panel);
-              color: var(--cover-ink);
-              padding: 22px clamp(21px, 3vw, 37px) 24px;
-            }
-            .bestName {
+              font-size: 14px;
               gap: 6px;
-              color: var(--highlight);
-              font-size: 18px;
-              font-weight: 720;
             }
-            .bestName i svg {
-              width: 21px;
-              height: 21px;
+            .controls svg {
+              width: 17px;
+            }
+            .line {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              justify-content: space-between;
+            }
+            #result {
+              container-type: inline-size;
+              border-block: 1px solid var(--line);
+            }
+            #quotes {
+              display: flex;
+              gap: 12px;
+              flex-flow: column;
+              padding: 17px 0;
+            }
+            .quote {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 7px;
+              color: var(--muted);
+              font-size: 16px;
+              line-height: 1.18;
+            }
+            .quote b {
+              font-size: clamp(19px, 6cqi, 27px);
+              font-weight: 590;
+              letter-spacing: -0.04em;
+              white-space: nowrap;
+            }
+            .quote span {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+            }
+            .quote.best {
+              font-weight: 720;
+              color: var(--accent);
+            }
+            .quote.best b {
+              font-size: clamp(25px, 9.7cqi, 38px);
+              font-weight: 750;
+              letter-spacing: -0.05em;
+            }
+            .quote.long {
+              flex-wrap: wrap;
+            }
+            .quote.long b {
+              margin-left: auto;
+              font-size: clamp(18px, 6.1cqi, 31px);
+            }
+            .footer {
+              border-top: 1px dashed var(--line);
+              padding: 6px 0;
+              gap: 12px;
+            }
+            .footer strong {
+              font-size: 15px;
+              font-weight: 650;
             }
             .copy {
-              padding: 0 13px;
-              border-radius: 8px;
-              gap: 6px;
-              font-size: 14px;
-              font-weight: 590;
-              color: var(--light);
-            }
-            .copy[data-state="loading"] i {
-              animation: spin 0.8s linear infinite;
+              flex: none;
+              border-radius: 6px;
+              padding: 0 4px;
             }
             .copy[data-state="success"] {
               color: var(--ok);
-              border-color: var(--ok);
             }
-            .copy[data-state="error"] {
-              background: #682c17;
-              border-color: var(--highlight);
+            .copy[data-state="loading"] svg {
+              animation: spin 0.9s linear infinite;
+            }
+            .copy[data-state="error"],
+            .error {
+              color: var(--error);
             }
             @keyframes spin {
               to {
                 transform: rotate(360deg);
               }
             }
-            .big {
-              justify-content: start;
-              align-items: baseline;
-              gap: 12px;
-              margin: 7px 0 3px;
-              line-height: 1.1;
-              letter-spacing: -0.06em;
-            }
-            .big strong {
-              font-size: clamp(44px, 4.6vw, 58px);
-              font-weight: 770;
-              letter-spacing: -0.054em;
-              font-variant-numeric: normal;
-            }
-            .big .mo {
-              font-size: 23px;
-              font-weight: 610;
-            }
-            #delta {
-              color: var(--light);
-              font-size: 16px;
-              line-height: 1.6;
-              margin-top: 9px;
-            }
-            #delta strong {
-              color: var(--highlight);
-              font-weight: 690;
-            }
-            .bars {
-              border-block: 1px solid #514f49;
-              padding: 14px 0;
-              margin: 21px 0 17px;
-            }
-            .rate {
-              display: grid;
-              gap: 14px;
-              grid-template-columns: 82px 1fr minmax(86px, max-content);
-              align-items: center;
-              min-height: 42px;
-              font-size: 16px;
-              font-weight: 560;
-              color: #efede6;
-            }
-            .rate .money {
-              font-size: 17px;
-              font-weight: 650;
-              text-align: right;
-            }
-            .rate .track {
-              height: 10px;
-              background: #3e3d38;
-              border-radius: 2px;
-              overflow: hidden;
-            }
-            .track b {
-              display: block;
-              width: 100%;
-              height: 100%;
-              transform: scaleX(var(--p));
-              transform-origin: left;
-              background: #b8b6ac;
-              border-radius: 2px;
-              transition:
-                transform 0.36s var(--ease),
-                background 0.2s;
-            }
-            .rate.win {
-              color: var(--highlight);
-              font-weight: 740;
-            }
-            .rate.win .track b {
-              background: var(--signal);
-            }
-            .footnote {
-              justify-content: start;
-              gap: 9px;
-              color: #dfddd6;
-              font-size: 15px;
-              align-items: flex-start;
-            }
-            .footnote i {
-              margin-top: 2px;
-              color: var(--highlight);
-            }
-            .footnote strong {
-              color: var(--cover-ink);
-            }
-            #explain {
-              color: var(--text);
-              margin: 6px 0;
+            #note {
               font-size: 14px;
-              padding: 0 0 20px;
-              line-height: 1.7;
-              max-width: 900px;
-            }
-            #explain p {
-              margin: 6px 0;
-            }
-            #explain strong {
-              font-weight: 700;
-            }
-            dialog {
-              background: var(--paper);
-              border: none;
-              border-radius: 12px;
-              max-width: min(94vw, 470px);
-              width: 100%;
-              padding: 24px;
-            }
-            dialog::backdrop {
-              background: #16140f88;
-            }
-            dialog textarea {
-              margin-top: 12px;
-              display: block;
-              width: 100%;
-              border: 1px solid var(--rule);
-              background: var(--surface);
-              border-radius: 8px;
-              padding: 12px;
-              resize: vertical;
-            }
-            dialog button {
-              width: 44px;
-            }
-
-            @media (hover: hover) {
-              .copy:hover {
-                background: #45443f;
-              }
-              .reset:hover,
-              summary:hover {
-                color: var(--accent);
-              }
-              .presets button:hover,
-              #service label:hover,
-              .custom:hover {
-                border-color: var(--accent);
-              }
-              .stepper button:hover:not(:disabled) {
-                background: #e9e5db;
-              }
-            }
-            @media (max-width: 1030px) {
-              .workspace {
-                gap: 30px;
-              }
-              .rate {
-                grid-template-columns: 73px 1fr minmax(80px, max-content);
-                gap: 10px;
-                font-size: 15px;
-              }
-              .rate .money {
-                font-size: 16px;
-              }
-            }
-            @media (max-width: 800px) {
-              .workspace,
-              .more-grid {
-                grid-template-columns: 1fr;
-              }
-              .workspace {
-                gap: 14px;
-              }
-
-              #service,
-              .presets {
-                margin-top: 10px;
-              }
-              #service label {
-                font-size: 15px;
-              }
-
-              legend,
-              .fl > label {
-                font-size: 16px;
-              }
-
-              .extra summary {
-                font-size: 15px;
-              }
-
-              .stepper output {
-                min-width: 52px;
-              }
-              .presets button {
-                font-size: 14px;
-              }
-            }
-            @media (max-width: 540px) {
-              .reset {
-                padding-inline: 0;
-                font-size: 14px;
-              }
-              #service,
-              .presets {
-                gap: 6px;
-              }
-              .custom {
-                padding: 0 3px;
-              }
-              .custom span {
-                font-size: 14px;
-              }
-              .presets button,
-              .custom {
-                height: 45px;
-              }
-              .rail input {
-                height: 41px;
-              }
-              .marks {
-                font-size: 12px;
-              }
-              .panel {
-                border-radius: 12px;
-              }
-              .big {
-                gap: 8px;
-              }
-              .big .mo {
-                font-size: 20px;
-              }
-
-              #delta {
-                font-size: 15px;
-                margin-top: 8px;
-              }
-              .footnote {
-                font-size: 14px;
-              }
-              .bestName {
-                font-size: 16px;
-              }
-              .copy {
-                font-size: 13px;
-              }
-              .rate .track {
-                height: 8px;
-              }
-            }
-            @media (max-width: 360px) {
-              #service label,
-              .presets button {
-                font-size: 13px;
-              }
-              .extra summary {
-                gap: 6px;
-                font-size: 14px;
-              }
-              summary em,
-              #timeHint {
-                font-size: 12px;
-              }
-
-              .rate {
-                grid-template-columns: 64px 1fr max-content;
-                gap: 8px;
-                font-size: 14px;
-              }
-              .stepper output {
-                min-width: 41px;
-              }
-            }
-            @media (prefers-reduced-motion: reduce) {
-              *,
-              *::before,
-              *::after {
-                transition: none !important;
-                animation: none !important;
-                scroll-behavior: auto !important;
-              }
-            }
-
-            #price {
-              white-space: nowrap;
-            }
-            #price.long {
-              font-size: clamp(22px, 10.3cqi, 45px);
-            }
-            .rate .money {
-              font-variant-numeric: tabular-nums;
-            }
-            @media (max-width: 420px) {
-              .rate .money {
-                font-size: 14px;
-              }
-              .rate {
-                gap: 7px;
-              }
-            }
-            @container (max-width: 360px) {
-              .presets {
-                gap: 5px;
-              }
-              .custom {
-                padding: 0 3px;
-              }
-              .custom span,
-              .presets button {
-                font-size: 14px;
-              }
-              #service label {
-                font-size: clamp(12.5px, 4.2cqi, 15px);
-              }
-            }
-            .custom:has([aria-invalid="true"]) {
-              outline: 2px solid var(--bad);
-              outline-offset: 1px;
-            }
-            #invalid:before {
-              content: "!";
-              display: inline-grid;
-              place-items: center;
-              border: 1.5px solid currentColor;
-              width: 16px;
-              height: 16px;
-              font-size: 12px;
-              border-radius: 50%;
-              margin-right: 6px;
-            }
-            @media (prefers-contrast: more) {
-              .track {
-                border: 1px solid #fff;
-              }
-              .copy {
-                border-color: var(--cover-ink);
-              }
-            }
-
-            #calculator {
-              border-block: 1px solid var(--line);
-            }
-            #calculator:not([open]) .whenOpen,
-            #calculator[open] .whenClosed {
-              display: none;
-            }
-            .toggle {
-              justify-content: start;
-              gap: 11px;
-              min-height: 74px;
-              letter-spacing: -0.04em;
-              text-align: left;
-              font-size: 23px;
-              font-weight: 750;
-            }
-            .toggle [data-icon="formula"] {
-              color: var(--accent);
-              font-size: 21px;
-            }
-            .toggle strong {
-              margin-left: auto;
-              font-size: 15px;
-              letter-spacing: -0.02em;
               color: var(--muted);
-              font-weight: 550;
+              margin-bottom: 13px;
             }
-            .toggle [data-icon="chev"] {
+            #empty {
+              text-align: center;
+              background: var(--soft);
+              border-radius: 10px;
+              padding: 30px 12px;
+              font-size: 15px;
+            }
+            .work {
+              padding: 10px 0;
+              font-size: 14px;
+              border-top: 1px solid var(--line);
+            }
+            .work strong {
+              display: block;
               font-size: 16px;
+              font-weight: 640;
             }
-            .workspace {
-              margin: 7px 0 16px;
+            .description,
+            .remove {
+              color: var(--muted);
             }
-
-            .extra summary {
-              min-height: 54px;
+            .actions {
+              display: flex;
+              gap: 8px;
+              align-items: center;
             }
-            .toggle .whenClosed {
+            .edit {
               color: var(--accent);
             }
-            .meta {
+            .bottom {
               display: grid;
               grid-template-columns: minmax(0, 1fr) auto;
               align-items: start;
-              gap: 16px;
-              padding: 0 0 12px;
-              color: var(--muted);
-              font-size: 15px;
+              margin: 5px 0;
             }
-            .meta .reset {
-              grid-area: 1 / 2;
+            #reset {
+              grid-area: 1/2;
               justify-self: end;
             }
             #reason {
-              grid-area: 1 / 1;
+              grid-area: 1/1/2/-1;
             }
-            #reason summary {
-              width: max-content;
+            #reason > summary {
+              font-size: 14px;
+              gap: 6px;
+              color: var(--text);
+              padding-right: 6px;
             }
-            #reason summary svg {
-              width: 16px;
+            #reason [data-icon] {
+              font-size: 13px;
             }
-            .reset {
-              align-items: center;
+            #explain,
+            .estimate-scope {
+              color: var(--text);
+              font-size: 14px;
+              line-height: 1.65;
             }
-            #explain .math {
+            .math {
               display: grid;
-              grid-template-columns: 105px auto;
-              gap: 10px;
-              line-height: 1.6;
-              margin: 0;
+              gap: 2px;
               padding: 10px 0;
-              border-bottom: 1px solid var(--line);
+              border-top: 1px solid var(--line);
             }
-            #explain .math:last-of-type {
-              margin-bottom: 16px;
-            }
-            #explain .math strong {
+            .math strong {
+              font-weight: 665;
               color: var(--ink);
             }
-            #explain p + p {
-              margin-top: 9px;
+            #explain p,
+            .estimate-scope p {
+              margin-top: 7px;
             }
-            @media (max-width: 920px) and (min-width: 801px) {
-              #service label {
-                font-size: 14px;
+            .estimate-scope {
+              color: var(--muted);
+              padding: 8px 0 18px;
+            }
+            @container (width<335px) {
+              .controls button,
+              .copy {
+                font-size: 13px;
               }
-              .extra summary {
+              .quote {
                 font-size: 15px;
               }
-              .workspace {
-                gap: 24px;
-                grid-template-columns: 1fr 1.04fr;
+              .footer strong {
+                font-size: 14px;
               }
+              #sentence.long .service {
+                font-size: 0.8em;
+              }
+            }
+            @container (width>=710px) {
+              .toggle {
+                min-height: 79px;
+              }
+              .layout {
+                grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+                gap: clamp(38px, 6.5cqi, 88px);
+                align-items: center;
+                padding-block: 20px;
+              }
+              #sentence {
+                font-size: clamp(21px, 2.6cqi, 30px);
+              }
+              .controls button,
+              #reset,
+              #reason > summary {
+                font-size: 15px;
+              }
+              #result {
+                border-block: 0;
+                border-left: 1px solid var(--line);
+                padding-left: clamp(30px, 5cqi, 60px);
+              }
+              #quotes {
+                gap: 22px;
+                padding-block: 16px 22px;
+              }
+              .quote {
+                font-size: 18px;
+              }
+              .footer {
+                padding-top: 12px;
+              }
+              .footer strong {
+                font-size: 17px;
+              }
+              .bottom {
+                margin: 4px 0 8px;
+              }
+              .math {
+                grid-template-columns: 150px minmax(0, 1fr);
+                gap: 15px;
+              }
+            }
+
+            #result.single {
+              position: relative;
+              background: var(--panel);
+              color: var(--cover-ink);
+              border: 0;
+              border-radius: 15px;
+              padding: 12px 20px 16px;
+            }
+            .single #quotes {
+              padding: 0;
+            }
+            .single .quote {
+              flex-direction: column;
+              align-items: flex-start;
+              gap: 3px;
+              color: var(--highlight);
+            }
+            .single .quote span {
+              min-height: 44px;
+              font-size: 16px;
+            }
+            .single .quote b {
+              font-size: clamp(34px, 15cqi, 58px);
+              color: var(--cover-ink);
+              letter-spacing: -0.06em;
+              font-weight: 770;
+            }
+            .single .quote b.long {
+              font-size: clamp(21px, 10cqi, 44px);
+            }
+            .single .quote small {
+              font-size: 20px;
+              font-weight: 590;
+              letter-spacing: -0.04em;
+            }
+            .single .copy {
+              position: absolute;
+              top: 12px;
+              right: 16px;
+              color: var(--panel-copy);
+            }
+            .single .copy:hover,
+            .single .copy[data-state="error"] {
+              color: var(--highlight);
+            }
+            .single .copy[data-state="success"] {
+              color: var(--ok-dark);
+            }
+            .single .copy:focus-visible {
+              outline-color: var(--highlight);
+            }
+            .single .footer {
+              border: 0;
+              padding: 9px 0 0;
+            }
+            .single #delta {
+              font-weight: 480;
+              color: var(--panel-copy);
+              font-size: 15px;
+            }
+            .single #note {
+              color: var(--panel-copy);
+              margin: 10px 0 0;
+            }
+            #billed {
+              display: flex;
+              gap: 4px 9px;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              font-size: 14px;
+              color: var(--panel-copy);
+              margin-top: 18px;
+              border-top: 1px solid #514f49;
+              padding-top: 14px;
+            }
+            #billed strong {
+              color: var(--cover-ink);
+              font-weight: 650;
+            }
+            @container (width>=710px) {
+              #result.single {
+                padding: 18px clamp(21px, 3.1cqi, 36px) 25px;
+                border-radius: 18px;
+              }
+              .single .copy {
+                top: 18px;
+                right: 26px;
+              }
+              .single .quote span {
+                font-size: 18px;
+              }
+              .single #delta {
+                font-size: 17px;
+              }
+              #billed {
+                font-size: 15px;
+              }
+            }
+
+            dialog {
+              width: min(430px, 100% - 24px);
+              max-height: calc(100dvh - 30px);
+              overscroll-behavior: contain;
+              border: 0;
+              padding: 14px 21px 21px;
+              background: var(--surface);
+              color: var(--ink);
+              border-radius: 19px;
+            }
+            dialog::backdrop {
+              background: #201f1c66;
+            }
+            dialog h2 {
+              font-size: 20px;
+              letter-spacing: -0.04em;
+              line-height: 1.4;
+            }
+            dialog form,
+            #types {
+              margin-top: 11px;
+            }
+            dialog .choice {
+              display: flex;
+              width: 100%;
+              justify-content: space-between;
+              gap: 10px;
+              min-height: 51px;
+              border-top: 1px solid var(--line);
+              font-size: 16px;
+              font-weight: 530;
+            }
+            dialog .choice[aria-pressed="true"] {
+              color: var(--accent);
+              font-weight: 680;
+            }
+            #typeField {
+              position: relative;
+            }
+            #kind {
+              -webkit-appearance: none;
+              appearance: none;
+              cursor: pointer;
+              padding-right: 34px;
+              min-height: 46px;
+            }
+            #typeField [data-icon] {
+              position: absolute;
+              bottom: 14px;
+              right: 11px;
+              pointer-events: none;
+            }
+            .numbers {
+              display: flex;
+              gap: 12px;
+            }
+            .numbers label {
+              flex: 1;
+              min-width: 0;
+            }
+            .numbers input {
+              height: 46px;
+            }
+            #editor .line button {
+              flex: none;
+            }
+            dialog label {
+              display: block;
+              font-size: 15px;
+              font-weight: 665;
+              line-height: 1.4;
+              letter-spacing: -0.03em;
+              margin-top: 13px;
+            }
+            dialog input,
+            dialog select,
+            dialog textarea {
+              border-radius: 8px;
+              padding: 11px 10px;
+              width: 100%;
+              min-height: 46px;
+              border: 1px solid var(--edge);
+              font-size: 16px;
+              font-weight: 490;
+              background: var(--surface);
+              margin-top: 6px;
+            }
+            dialog p {
+              font-size: 14px;
+              color: var(--muted);
+              margin-top: 8px;
+            }
+            dialog input[aria-invalid="true"] {
+              border: 2px solid var(--error);
+            }
+            .apply {
+              font-size: 16px;
+              background: var(--panel);
+              color: var(--cover-ink);
+              width: 100%;
+              margin-top: 17px;
+              border-radius: 10px;
+              padding: 11px;
+            }
+            .presets {
+              display: flex;
+              gap: 6px;
+              margin-bottom: 8px;
+            }
+            .presets button {
+              flex: 1;
+              border: 1px solid var(--line);
+              border-radius: 7px;
+              font-size: 14px;
+            }
+            #clearWork {
+              margin-top: 6px;
             }
             @media (max-width: 800px) {
               :host {
                 margin-top: 20px;
               }
-              .toggle {
-                min-height: 63px;
-                font-size: 20px;
-                gap: 7px;
-              }
-              .toggle strong {
-                font-size: 14px;
-              }
-              .toggle [data-icon="formula"] {
-                font-size: 18px;
-              }
-              .workspace {
-                margin: 3px 0 8px;
-                gap: 10px;
-              }
-              #service label {
-                min-height: 66px;
-                gap: 3px;
-              }
-              .nrow,
-              .duration {
-                margin-top: 15px;
-              }
-              .extra {
-                margin-top: 15px;
-              }
-              .extra summary {
-                min-height: 48px;
-              }
-              .panel {
-                padding: 11px 19px 18px;
-              }
-              .big strong {
-                font-size: 42px;
-              }
-              .big {
-                margin: 2px 0 4px;
-              }
-              .bars {
-                padding: 9px 0;
-                margin: 15px 0 13px;
-              }
-              .rate {
-                min-height: 35px;
-              }
-              .meta {
-                font-size: 14px;
-                padding-bottom: 6px;
-              }
-              #reason {
-                grid-column: 1/-1;
-              }
-              #explain .math {
-                grid-template-columns: 1fr;
-                gap: 2px;
-              }
-              .stepper output {
-                font-size: 18px;
-              }
-              #service label i svg {
-                width: 21px;
-                height: 21px;
-              }
-              .copy {
-                min-width: 0;
-                padding: 0 5px;
+            }
+            @media (pointer: coarse) and (max-width: 600px) {
+              dialog {
+                margin: auto auto 10px;
               }
             }
-            @media (max-width: 365px) {
-              .toggle {
-                font-size: 18px;
+            @media (hover: hover) {
+              button:not(:disabled):hover,
+              summary:hover,
+              #reset:hover,
+              #reason > summary:hover,
+              #clearWork:hover {
+                color: var(--accent-hover);
               }
-              .big strong {
-                font-size: 38px;
+              #sentence button:hover:after,
+              .presets button:hover,
+              .choice:hover {
+                background: var(--soft);
               }
-              .extra summary {
-                font-size: 14px;
+              .apply:hover:not(:disabled) {
+                color: var(--cover-ink);
+                background: var(--text);
               }
-              .panel {
-                padding-inline: 14px;
-              }
-              .bestName {
-                font-size: 15px;
-              }
-              #delta {
-                font-size: 14px;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              * {
+                transition: none !important;
+                animation: none !important;
               }
             }
             @media print {
@@ -3202,430 +2937,102 @@
                 display: none !important;
               }
             }
-
-            @media (max-width: 540px) {
-              .panel {
-                display: flex;
-                flex-direction: column;
-                padding-block: 10px 12px;
-              }
-              .footnote {
-                margin-top: 5px;
-                gap: 6px;
-                color: var(--light);
-              }
-              .footnote i {
-                display: none;
-              }
-              .bars {
-                order: 1;
-                margin: 12px 0 0;
-                padding: 7px 0 0;
-                border-bottom: none;
-              }
-              .rate {
-                min-height: 33px;
-              }
-              .big {
-                margin-top: 1px;
-              }
-              .marks {
-                margin-top: -6px;
-              }
-              .nrow,
-              .duration,
-              .extra {
-                margin-top: 12px;
-              }
-            }
-
-            .mixed-hint,
-            .detail-help,
-            .listFooter span,
-            .estimate-scope {
-              font-size: 13.5px;
-              line-height: 1.6;
-              color: var(--muted);
-            }
-            .settings {
-              container-type: inline-size;
-            }
-            .mixed-hint {
-              margin: 10px 0 14px;
-              text-wrap: balance;
-            }
-            #notice {
-              background: var(--soft);
-              padding: 20px;
-              border-radius: 12px;
-              font-size: 15px;
-              text-align: center;
-            }
-            #detailed summary {
-              justify-content: space-between;
-              gap: 10px;
-            }
-            .modeTitle {
-              font-weight: 705;
-              font-size: 18px;
-            }
-            .modeSwitch {
-              display: inline-flex;
-              align-items: center;
-              gap: 6px;
-              color: var(--accent);
-              font-size: 15px;
-            }
-            #detailed[open] [data-icon="list"] {
-              display: none;
-            }
-            #detailed[open] .detail-help {
-              margin: 2px 0 10px;
-              text-wrap: balance;
-            }
-            #service {
-              margin-top: 4px;
-            }
-            #more {
-              margin-top: 0;
-            }
-            .work {
-              display: grid;
-              grid-template-columns: minmax(0, 1fr) 92px 62px 62px;
-              gap: 8px;
-              align-items: end;
-              padding: 12px 0;
-              border-top: 1px solid var(--line);
-            }
-            .rowNumber {
-              font-weight: 720;
-              color: var(--ink);
-              margin-right: 7px;
-            }
-            .work label {
-              min-width: 0;
-              display: grid;
-              gap: 5px;
-              color: var(--muted);
-              font-size: 13px;
-              font-weight: 600;
-            }
-            .work select,
-            .work input {
-              width: 100%;
-              height: 44px;
-              padding: 0 9px;
-              background: var(--surface);
-              color: var(--ink);
-              border: 1px solid var(--rule);
-              border-radius: 8px;
-              font-size: 16px;
-              font-weight: 550;
-            }
-            .work select {
-              padding-inline: 6px;
-            }
-            .work input {
-              text-align: right;
-            }
-            .work input[aria-invalid="true"] {
-              border-color: var(--bad);
-            }
-            .remove {
-              height: 44px;
-              min-width: 60px;
-              gap: 4px;
-              font-size: 14px;
-              color: var(--muted);
-              border-radius: 8px;
-            }
-            .remove svg {
-              width: 17px;
-              height: 17px;
-            }
-            .listFooter {
-              gap: 10px;
-              margin: 4px 0 14px;
-            }
-            #addWork {
-              color: var(--accent);
-              flex: none;
-              border: 1px dashed var(--rule);
-              border-radius: 8px;
-              padding-inline: 13px;
-              font-size: 14px;
-            }
-            #workTotal {
-              text-align: right;
-              font-weight: 610;
-            }
-            #workError {
-              margin-top: 10px;
-              color: var(--bad);
-              font-size: 14px;
-            }
-            @media (hover: hover) {
-              #addWork:hover,
-              .remove:hover:enabled {
-                background: var(--pale);
-                color: var(--accent);
-              }
-            }
-            @container (max-width: 440px) {
-              .modeTitle {
-                font-size: 16px;
-              }
-              .modeSwitch {
-                font-size: 14px;
-              }
-              .work {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px 12px;
-              }
-              .kindField {
-                grid-area: 1 / 1 / 2 / -1;
-                margin-right: 68px;
-              }
-              .remove {
-                grid-area: 1 / 2;
-                justify-self: end;
-              }
-            }
-            .estimate-scope {
-              padding: 0 0 18px;
-            }
-            .estimate-scope p + p {
-              margin-top: 3px;
-            }
-            #settlement {
-              font-size: 14px;
-              line-height: 1.58;
-              color: var(--light);
-              margin-top: 14px;
-            }
-            #settlement p + p {
-              margin-top: 6px;
-            }
-            #settlement strong {
-              font-weight: 650;
-              color: var(--highlight);
-            }
-            .surcharge {
-              font-size: 13.5px;
-              color: var(--light);
-              text-align: right;
-              line-height: 1.55;
-              padding-bottom: 9px;
-              margin-top: -3px;
-            }
-            #bars .line-total {
-              display: flex;
-              justify-content: space-between;
-              gap: 12px;
-              padding: 7px 0;
-            }
-            .line-total span:last-child {
-              font-weight: 650;
-            }
-            #explain .math {
-              overflow-wrap: anywhere;
-            }
-            @media (max-width: 540px) {
-              .mixed-hint,
-              .detail-help,
-              .estimate-scope {
-                font-size: 13px;
-              }
-              #settlement {
-                order: 2;
-                font-size: 13px;
-                margin-top: 7px;
-              }
-              .surcharge {
-                font-size: 13px;
-              }
-              .listFooter {
-                margin-bottom: 10px;
-              }
-            }
-            @media (max-width: 405px), (min-width: 801px) and (max-width: 1010px) {
-              .rate {
-                grid-template-columns: 64px minmax(5px, 1fr) auto;
-                gap: 8px;
-              }
-              .rate .money {
-                font-size: 14px;
-              }
-            }
-            @media (max-width: 365px) {
-              #more summary {
-                font-size: 13px;
-                gap: 5px;
-              }
-            }
           </style>
           <details id="calculator">
             <summary class="toggle">
-              <i data-icon="formula"></i><span>월 예상 요금 계산기</span><strong class="whenClosed">열기</strong
-              ><strong class="whenOpen">접기</strong><i data-icon="chev"></i>
+              <span><i data-icon="formula"></i>월 예상 요금 계산기</span>
+              <span class="hint"
+                ><span class="whenClosed">열기</span><span class="whenOpen">접기</span><i data-icon="chev"></i
+              ></span>
             </summary>
-            <div class="workspace">
-              <section class="settings" aria-label="작업 조건">
-                <details id="detailed">
-                  <summary>
-                    <span class="modeTitle" aria-hidden="true">지원 유형</span>
-                    <span class="modeSwitch">
-                      <i data-icon="list"></i><span id="detailHint">상세 계산</span><i data-icon="chev"></i>
-                    </span>
-                  </summary>
-                  <p class="detail-help">지원 유형과 건당 시간이 같으면 한 줄에 건수만 합쳐 입력하세요.</p>
-                  <div id="workItems"></div>
-                  <template id="workTemplate">
-                    <fieldset class="work">
-                      <legend class="sr"></legend>
-                      <label class="kindField"
-                        ><span><span class="rowNumber" aria-hidden="true"></span>지원 유형</span>
-                        <select class="kind"></select
-                      ></label>
-                      <label
-                        >건당 시간(분)<input type="text" class="mins" inputmode="numeric" autocomplete="off"
-                      /></label>
-                      <label
-                        >건수<input type="text" class="qty" inputmode="numeric" autocomplete="off"
-                      /></label>
-                      <button type="button" class="remove" aria-label="작업 삭제"></button>
-                    </fieldset>
-                  </template>
-                  <p role="alert" hidden id="workError">
-                    건당 시간은 1~1,440분, 건수는 1~999건 사이의 정수로 입력해 주세요.
-                  </p>
-                  <div class="fl listFooter">
-                    <button id="addWork" type="button"><i data-icon="plus"></i>작업 추가</button>
-                    <span id="workTotal"></span>
-                  </div>
-                </details>
-                <div id="simple">
-                  <fieldset class="services">
-                    <legend class="sr">지원 유형</legend>
-                    <div id="service">
-                      <label
-                        ><input type="radio" name="kind" value="0" checked /><i data-icon="chat"></i>기술
-                        자문</label
-                      >
-                      <label
-                        ><input type="radio" name="kind" value="1" /><i data-icon="code"></i>코드 분석과
-                        수정</label
-                      >
-                      <label
-                        ><input type="radio" name="kind" value="2" /><i data-icon="server"></i>인프라
-                        작업</label
-                      >
-                    </div>
-                  </fieldset>
-                  <div class="nrow">
-                    <div class="fl">
-                      <label for="number">월 요청 건수</label>
-                      <div class="stepper" id="stepper">
-                        <button class="minus" aria-label="월 요청 1건 줄이기"><i data-icon="minus"></i></button
-                        ><output id="cnt" for="number" aria-live="off">6건</output
-                        ><button class="plus" aria-label="월 요청 1건 늘리기"><i data-icon="plus"></i></button>
-                      </div>
-                    </div>
-                    <div class="rail">
-                      <input id="number" type="range" autocomplete="off" min="1" max="24" step="1" value="6" />
-                      <div class="marks" aria-hidden="true">
-                        <span>1건</span><span>12건</span><span>24건</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="duration">
-                    <div class="fl"><label for="minutes">건당 예상 시간</label><span id="timeHint"></span></div>
-                    <div class="presets" role="group" aria-label="한 건당 예상 시간">
-                      <button data-min="15">15분</button><button data-min="30" aria-pressed="true">30분</button
-                      ><button data-min="60">1시간</button><button data-min="120">2시간</button
-                      ><label class="custom"
-                        ><input
-                          id="minutes"
-                          type="text"
-                          aria-label="건당 예상 시간 직접 입력 (분)"
-                          inputmode="numeric"
-                          aria-describedby="invalid"
-                          pattern="[0-9]*"
-                          placeholder="직접 입력"
-                          autocomplete="off"
-                        /><span>분</span></label
-                      >
-                    </div>
-                    <p id="invalid" role="alert" hidden>
-                      1~1,440분 사이의 정수를 입력해 주세요.
-                    </p>
-                  </div>
-                  <p class="mixed-hint">
-                    시간이 다른 작업은 상세 계산에 나눠 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수 있습니다.
-                  </p>
+            <div class="layout">
+              <section aria-label="작업 조건">
+                <div id="sentence">
+                  <span class="service"><button data-edit="kind" aria-haspopup="dialog"></button>을</span>
+                  <span>한 건에 <button data-edit="minutes" aria-haspopup="dialog"></button>씩</span>
+                  <span class="month">한 달에 <button data-edit="n" aria-haspopup="dialog"></button> 요청하면?</span>
                 </div>
-                <details class="extra" id="more">
-                  <summary>
-                    <i data-icon="tune"></i><span id="moreTitle">출장과 긴급 대응</span
-                    ><em id="addons">원격 / 일반</em><i data-icon="chev"></i>
-                  </summary>
-                  <div class="more-grid">
-                    <div class="fl" id="urgency">
-                      <label for="rush">대응 방식</label
-                      ><select id="rush">
-                        <option value="0">일반</option>
-                        <option value="1">당일 긴급</option>
-                        <option value="2">심야 또는 휴일 긴급</option>
-                      </select>
+                <div id="works" hidden></div>
+                <template id="row">
+                  <div class="work line">
+                    <div><strong></strong><span class="description"></span></div>
+                    <div class="actions">
+                      <button class="edit" aria-haspopup="dialog">수정</button>
+                      <button class="remove"><i data-icon="trash"></i>삭제</button>
                     </div>
-                    <div class="fl">
-                      <span>월 방문 횟수</span>
-                      <div class="stepper" id="visits">
-                        <button class="minus" aria-label="방문 1회 줄이기"><i data-icon="minus"></i></button
-                        ><output id="vcnt" aria-live="off">0회</output
-                        ><button class="plus" aria-label="방문 1회 늘리기"><i data-icon="plus"></i></button>
-                      </div>
-                    </div>
-                    <p>방문 1회당 15만 원이 추가됩니다. 긴급 대응은 일정과 요금을 미리 협의합니다.</p>
                   </div>
-                </details>
+                </template>
+                <div class="controls">
+                  <button id="add" aria-haspopup="dialog">
+                    <i data-icon="plus"></i><span>다른 작업 추가</span>
+                  </button>
+                  <button id="travel" aria-haspopup="dialog"><i data-icon="pin"></i><span>출장 추가</span></button>
+                </div>
               </section>
-              <p id="notice" role="status" hidden></p>
-              <section class="panel" id="result" aria-label="요금 비교 결과">
-                <div class="upper">
-                  <div class="eyeline">
-                    <div class="bestName"><i data-icon="check"></i><span id="best"></span></div>
-                    <button class="copy"><i data-icon="copy"></i><span>요금 복사</span></button>
-                  </div>
-                  <div class="big"><span class="mo">월</span><strong id="price"></strong></div>
-                  <p id="delta"></p>
+              <section id="result" aria-label="요금 비교 결과">
+                <div id="quotes"></div>
+                <div class="line footer">
+                  <strong id="delta"></strong>
+                  <button class="copy"><i data-icon="copy"></i><span>요금 복사</span></button>
                 </div>
-                <div id="bars" class="bars"></div>
-                <div class="footnote">
-                  <i data-icon="clock"></i>
-                  <p id="usage"></p>
-                </div>
-                <div id="settlement" hidden></div>
+                <div id="billed" hidden><span></span><strong></strong></div>
+                <p id="note" hidden></p>
               </section>
+              <p id="empty" hidden>작업을 추가하면 예상 요금이 표시됩니다.</p>
             </div>
-            <div class="meta">
+            <div class="bottom">
               <details id="reason">
-                <summary>계산 내역 보기<i data-icon="chev"></i></summary>
+                <summary>요금 비교와 계산 내역<i data-icon="chev"></i></summary>
                 <div id="explain"></div>
+                <div class="estimate-scope">
+                  <p>
+                    정가로 계산한 예상 요금입니다. 구독은 이용월 종료일까지 유지한다고 가정합니다. 실제 작업 범위와
+                    일정, 병렬 처리 여부에 따라 최종 요금은 달라질 수 있습니다.
+                  </p>
+                  <p>동료 할인, 중도 해지 정산과 무상 보완은 계산에 반영하지 않습니다.</p>
+                </div>
               </details>
-              <button class="reset" id="reset"><i data-icon="reset"></i>초기화</button>
-            </div>
-            <div class="estimate-scope">
-              <p>
-                정가로 계산한 예상 요금입니다. 구독은 이용월 종료일까지 유지한다고 가정합니다. 실제 작업 범위와
-                일정, 병렬 처리 여부에 따라 최종 요금은 달라질 수 있습니다.
-              </p>
-              <p>동료 할인, 중도 해지 정산과 무상 보완은 계산에 반영하지 않습니다.</p>
+              <button id="reset"><i data-icon="reset"></i>초기화</button>
             </div>
           </details>
           <div id="live" class="sr" role="status" aria-atomic="true"></div>
+          <dialog id="editor" aria-labelledby="editorTitle">
+            <div class="line">
+              <h2 id="editorTitle"></h2>
+              <button id="cancel" aria-label="닫기"><i data-icon="close"></i></button>
+            </div>
+            <div id="types">
+              <div id="options"></div>
+              <p>긴급 대응은 작업 유형과 관계없이 해당 긴급 요금을 적용합니다.</p>
+              <button id="clearWork"><i data-icon="trash"></i>이 작업 삭제</button>
+            </div>
+            <form novalidate>
+              <label id="typeField"
+                >지원 유형<select id="kind"></select
+                ><i data-icon="chev"></i
+              ></label>
+              <div class="presets" role="group" aria-label="건당 시간 선택">
+                <button type="button" data-min="15">15분</button>
+                <button type="button" data-min="30">30분</button>
+                <button type="button" data-min="60">1시간</button>
+                <button type="button" data-min="120">2시간</button>
+              </div>
+              <div class="numbers">
+                <label>건당 시간(분)<input id="minutes" type="text" inputmode="numeric" autocomplete="off" /></label>
+                <label>월 요청 건수<input id="n" type="text" inputmode="numeric" autocomplete="off" /></label>
+                <label>월 방문 횟수<input id="visits" type="text" inputmode="numeric" autocomplete="off" /></label>
+              </div>
+              <p id="travelHelp">방문 1회당 15만 원입니다. 원격 지원은 0회를 입력하세요.</p>
+              <p id="workHelp">
+                지원 유형이나 건당 시간이 다르면 작업을 나눠 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수
+                있습니다.
+              </p>
+              <p class="error" id="error" role="alert" hidden></p>
+              <button type="submit" class="apply"></button>
+            </form>
+          </dialog>
           <dialog id="manual" aria-labelledby="copy-title">
-            <div class="fl">
+            <div class="line">
               <h2 id="copy-title">예상 요금 복사</h2>
               <button aria-label="닫기" id="close"><i data-icon="close"></i></button>
             </div>
@@ -3642,19 +3049,15 @@
             const $ = (q) => root.querySelector(q),
               $$ = (q) => Array.from(root.querySelectorAll(q));
             const icons = {
-              chat: "M21 13a4 4 0 0 1-4 4H9l-6 4V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4zM8 8h8M8 12h5",
-              code: "m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16",
-              server:
-                "M5 3h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm0 11h14a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM7 6.5h1M7 17.5h1",
+              pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0",
               reset: "M3 4v6h6M3.6 9.5a9 9 0 1 1 .6 7",
               check: "M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0M8 12l2.7 2.7L16.5 9",
-              minus: "M5 12h14",
+
               plus: "M5 12h14M12 5v14",
               copy: "M9 8h10q2 0 2 2v9q0 2-2 2H9q-2 0-2-2v-9q0-2 2-2ZM4 16H3V5q0-2 2-2h10v2",
-              clock: "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2",
-              list: "M8 6h13M8 12h13M8 18h13M3 6h.3M3 12h.3M3 18h.3",
+
               trash: "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7",
-              tune: "M3 7h7m4 0h7M10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 17h3m4 0h11M6 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+
               chev: "m6 9 6 6 6-6",
               close: "M6 6l12 12M6 18 18 6",
               formula:
@@ -3669,7 +3072,12 @@
                 '"/></svg>'
               );
             }
-            $$("[data-icon]").forEach((i) => (i.innerHTML = icon(i.dataset.icon)));
+            for (const parent of [root, $("#row").content])
+              parent.querySelectorAll("[data-icon]").forEach((i) => (i.innerHTML = icon(i.dataset.icon)));
+            const state = { rows: [], visits: 0, list: false };
+            let draft = "",
+              messageTimer = 0,
+              version = 0;
             const names = [
               "기술 자문",
               "코드 분석과 수정",
@@ -3686,11 +3094,6 @@
             const rates = [150000, 150000, 200000, 250000, 300000];
             const visitFee = 150000,
               overtimeRate = 150000;
-            const initial = { kind: 0, minutes: 30, n: 6, rush: 0, visits: 0 };
-            let state = { ...initial },
-              draft = "",
-              messageTimer = 0,
-              version = 0;
             const won = (n) => n.toLocaleString("ko-KR") + "원";
             function cash(n) {
               return n > 0 && n % 10000 === 0 ? (n / 10000).toLocaleString("ko-KR") + "만 원" : won(n);
@@ -3707,12 +3110,6 @@
               "구독에 포함되는 작업 시간만 더해 이용월별 합계를 30분 단위로 한 번만 올립니다. 실제 정산할 때는 겹치는 시간을 중복해서 차감하지 않습니다.";
             const directRule =
               "인프라 직접 작업과 긴급 대응은 구독 중에도 건별로 청구합니다. 구독 시간은 차감하지 않습니다.";
-            const simpleWork = () => ({
-              kind: state.rush ? state.rush + 2 : state.kind,
-              minutes: state.minutes,
-              n: state.n,
-            });
-
             // 같은 행의 작업도 독립된 건으로 정산한다. 최소 시간과 원 미만 절사를 먼저 적용한다.
             function calc(rows, visits) {
               const travel = visits * visitFee;
@@ -3783,9 +3180,7 @@
             }
             function subscriptionParts(r) {
               return (
-                "기본료 " +
-                cash(r.fee) +
-                (r.over ? " + 초과 요금 " + cash(r.extra) + "(" + time(r.over) + ")" : "")
+                "기본료 " + cash(r.fee) + (r.over ? " + 초과 요금 " + cash(r.extra) + "(" + time(r.over) + ")" : "")
               );
             }
             function detailsFor(d) {
@@ -3806,8 +3201,7 @@
                   "건 = " +
                   cash(j.fee),
               ]);
-              if (d.travel)
-                lines.push(["출장비", state.visits + "회 × " + cash(visitFee) + " = " + cash(d.travel)]);
+              if (d.travel) lines.push(["출장비", state.visits + "회 × " + cash(visitFee) + " = " + cash(d.travel)]);
               const travel = d.travel ? " + 출장비 " + cash(d.travel) : "";
               const separate = d.separate ? " + 구독 외 작업비 " + cash(d.separate) : "";
               lines.push([
@@ -3881,288 +3275,287 @@
               const el = $(selector);
               if (el.textContent !== txt) el.textContent = txt;
             }
-            function flash(el) {
-              if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && el.animate)
-                el.animate(
-                  [
-                    { transform: "translateY(3px)", opacity: 0.78 },
-                    { transform: "none", opacity: 1 },
-                  ],
-                  { duration: 180, easing: "ease-out" },
-                );
-            }
-            function compare(d) {
-              const { best, bestSub, diff } = d;
-              let delta, tip;
-              if (!bestSub) {
-                delta = "이 작업은 구독 중에도 <strong>건별로 청구합니다.</strong>";
-                tip = d.jobs.some((j) => j.kind >= 3)
-                  ? "긴급 대응은 일정과 요금에 미리 합의한 뒤 진행합니다."
-                  : "일반 인프라 자문이나 배포 계획 검토가 필요하시면 ‘기술 자문’을 선택해 주세요.";
-              } else if (!diff) {
-                delta = "<strong>건별 지원과 " + bestSub.name + " 요금이 같습니다.</strong>";
-                tip = "구독 시 약정 " + time(bestSub.allowed) + " / 정산 " + time(d.rounded);
-              } else if (best.id) {
-                delta = "건별 지원보다 <strong>" + cash(diff) + "</strong> 저렴합니다.";
-                tip = best.over
-                  ? "약정 " + time(best.allowed) + " / <strong>" + time(best.over) + " 초과</strong>"
-                  : "약정 " +
-                    time(best.allowed) +
-                    " 중 " +
-                    time(d.rounded) +
-                    " 사용" +
-                    (best.left ? " / <strong>" + time(best.left) + " 남음</strong>" : "");
-              } else {
-                delta = "가장 저렴한 구독 요금제보다 <strong>" + cash(diff) + "</strong> 적게 듭니다.";
-                tip =
-                  (d.jobs.length === 1
-                    ? "건당 최소 " + time(d.jobs[0].min) + " 적용"
-                    : "작업별 최소 시간 적용") +
-                  " / 총 " +
-                  time(d.billed) +
-                  " 청구";
-              }
-              textAt("#best", best.name);
-              const price = cash(best.cost),
-                prior = $("#price").textContent;
-              $("#price").classList.toggle("long", price.length > 8);
-              textAt("#price", price);
-              if (prior !== price) flash($("#price"));
-              $("#delta").innerHTML = delta;
-              $("#usage").innerHTML = tip;
-              const info = [];
-              if (bestSub) {
-                if (d.subs.some((r) => r.over) || d.eligible !== d.rounded || d.separate)
-                  info.push(timeBreakdown(d));
-                if (d.separate || d.travel)
-                  info.push(
-                    "각 요금에 " +
-                      [
-                        d.separate ? "구독 외 작업비 " + cash(d.separate) : "",
-                        d.travel ? "출장비 " + cash(d.travel) : "",
-                      ]
-                        .filter(Boolean)
-                        .join(", ") +
-                      " 포함",
-                  );
-                if (d.subs.some((r) => r.over)) info.push(overWarning);
-              }
-              const note = $("#settlement");
-              note.hidden = !info.length;
-              note.replaceChildren(
-                ...info.map((s) => {
-                  const p = document.createElement("p");
-                  const content =
-                    s === overWarning ? document.createElement("strong") : document.createElement("span");
-                  content.textContent = s;
-                  p.append(content);
-                  return p;
-                }),
-              );
-              const bars = $("#bars");
-              if (!bestSub) {
-                const entries =
-                  d.jobs.length === 1
-                    ? [
-                        ["시간당 요금", cash(d.jobs[0].rate)],
-                        ["건당 최소 시간", time(d.jobs[0].min)],
-                      ]
-                    : [
-                        ["작업 건수", d.count + "건"],
-                        ["작업비", cash(d.directFees)],
-                      ];
-                entries.push(["총 청구 시간", time(d.billed)], ["출장비", cash(d.travel)]);
-                bars.innerHTML = entries
-                  .map(([a, b]) => '<div class="line-total"><span>' + a + "</span><span>" + b + "</span></div>")
-                  .join("");
-                return;
-              }
-              if (!bars.querySelector(".track")) {
-                bars.innerHTML = d.list
-                  .map(
-                    (r) =>
-                      '<div class="choice"><div class="rate"><span>' +
-                      r.name +
-                      '</span><div class="track" aria-hidden="true"><b></b></div><span class="money"></span></div><p class="surcharge" hidden></p></div>',
-                  )
-                  .join("");
-              }
-              const max = Math.max(...d.list.map((r) => r.cost)),
-                chars = Math.max(...d.list.map((r) => cash(r.cost).length));
-              $$(".choice").forEach((el, k) => {
-                const data = d.list[k],
-                  money = el.querySelector(".money"),
-                  extra = el.querySelector(".surcharge");
-                el.querySelector(".rate").classList.toggle("win", data.cost === best.cost);
-                money.textContent = cash(data.cost);
-                money.style.minWidth = Math.max(7.5, chars * 0.91) + "ch";
-                el.querySelector("b").style.setProperty("--p", data.cost / max);
-                extra.hidden = !data.over;
-                extra.textContent = data.over ? subscriptionParts(data) : "";
-              });
-            }
 
-            function setDisabled(el, is) {
-              el.disabled = is;
-              el.setAttribute("aria-disabled", String(is));
-            }
-            const detailed = $("#detailed"),
-              workItems = $("#workItems");
-            let edited = false;
-            function updateRowNames() {
-              const rows = $$(".work");
-              rows.forEach((row, i) => {
-                const title = "작업 " + (i + 1);
-                row.querySelector("legend").textContent = title;
-                row.querySelector(".rowNumber").textContent = title;
-                const btn = row.querySelector(".remove");
-                btn.setAttribute("aria-label", title + " 삭제");
-              });
-            }
-            function addRow(job) {
-              const row = $("#workTemplate").content.firstElementChild.cloneNode(true);
-              const kind = row.querySelector(".kind");
-              names.forEach((name, i) => kind.add(new Option(name, i)));
-              kind.value = job.kind;
-              row.querySelector(".mins").value = job.minutes;
-              row.querySelector(".qty").value = job.n;
-              const remove = row.querySelector(".remove");
-              remove.innerHTML = icon("trash") + "삭제";
-              remove.addEventListener("click", () => {
-                const next = row.nextElementSibling || row.previousElementSibling;
-                row.remove();
-                edited = true;
-                updateRowNames();
-                refresh();
-                const target = next ? next.querySelector(".kind") : $("#addWork");
-                target.focus({ preventScroll: true });
-                target.scrollIntoView({ block: "nearest", behavior: "instant" });
-              });
-              workItems.append(row);
-              updateRowNames();
-              return row;
-            }
-            function syncMode() {
-              const active = detailed.open;
-              if (active && !edited) {
-                workItems.replaceChildren();
-                addRow({ ...simpleWork(), minutes: manual.value.trim() || state.minutes });
-              }
-              $("#simple").hidden = active;
-              $("#urgency").hidden = active;
-              textAt(".modeTitle", active ? "작업 목록" : "지원 유형");
-              textAt("#detailHint", active ? "간편 계산으로 돌아가기" : "상세 계산");
-              textAt("#moreTitle", active ? "출장비" : "출장과 긴급 대응");
-              refresh();
-            }
-            detailed.addEventListener("toggle", syncMode);
-            $("#addWork").addEventListener("click", () => {
-              edited = true;
-              const row = addRow({ kind: 0, minutes: 30, n: 1 });
-              refresh();
-              row.querySelector(".kind").focus({ preventScroll: true });
-              row.scrollIntoView({ block: "nearest", behavior: "instant" });
-            });
-            workItems.addEventListener("input", () => {
-              edited = true;
-              refresh();
-            });
-            function activeRows() {
-              if (!detailed.open) return manual.getAttribute("aria-invalid") === "true" ? null : [simpleWork()];
-              let ok = true;
-              const rows = $$(".work").map((row) => {
-                function readNumber(selector, max) {
-                  const input = row.querySelector(selector);
-                  const raw = input.value.trim(),
-                    value = Number(raw);
-                  const valid = /^\d+$/.test(raw) && value >= 1 && value <= max;
-                  input.setAttribute("aria-invalid", String(!valid));
-                  if (!valid) {
-                    ok = false;
-                    input.setAttribute("aria-describedby", "workError");
-                  } else input.removeAttribute("aria-describedby");
-                  return value;
+            const sentence = $("#sentence"),
+              works = $("#works"),
+              editor = $("#editor"),
+              form = $("form");
+            const inputs = $$(".numbers input");
+            const limits = {
+              minutes: [1, 1440, "시간은 1~1,440분 사이의 정수로 입력해 주세요."],
+              n: [1, 999, "월 요청은 1~999건 사이의 정수로 입력해 주세요."],
+              visits: [0, 99, "방문은 0~99회 사이의 정수로 입력해 주세요."],
+            };
+            const titles = {
+              kind: "지원 유형",
+              minutes: "한 건에 얼마나 걸릴까요?",
+              n: "한 달에 몇 건인가요?",
+              visits: "출장비",
+              work: "작업 수정",
+              add: "작업 추가",
+            };
+
+            function renderInputs() {
+              const rows = state.rows;
+              // 목록에서 한 건만 남아도 같은 위치에서 수정하거나 삭제할 수 있게 한다.
+              const single = rows.length === 1 && !state.list;
+              sentence.hidden = !single;
+              works.hidden = single;
+              works.replaceChildren();
+              if (single) {
+                const { kind, minutes, n } = rows[0];
+                sentence.classList.toggle("long", kind !== 0 || minutes > 60);
+                for (const [key, label, text] of [
+                  ["kind", "지원 유형", names[kind]],
+                  ["minutes", "건당 시간", time(minutes)],
+                  ["n", "월 요청 건수", n + "건"],
+                ]) {
+                  const button = $('[data-edit="' + key + '"]');
+                  button.textContent = text;
+                  button.setAttribute("aria-label", label + " 변경, " + text);
                 }
-                return {
-                  kind: Number(row.querySelector(".kind").value),
-                  minutes: readNumber(".mins", 1440),
-                  n: readNumber(".qty", 999),
-                };
-              });
-              $("#workError").hidden = ok;
-              return ok ? rows : null;
+              } else {
+                rows.forEach((job, i) => {
+                  const row = $("#row").content.firstElementChild.cloneNode(true);
+                  row.querySelector("strong").textContent = names[job.kind];
+                  row.querySelector(".description").textContent =
+                    "건당 " + time(job.minutes) + " / 월 " + job.n + "건";
+                  const edit = row.querySelector(".edit"),
+                    remove = row.querySelector(".remove");
+                  edit.setAttribute("aria-label", "작업 " + (i + 1) + " 수정");
+                  remove.setAttribute("aria-label", "작업 " + (i + 1) + " 삭제");
+                  edit.onclick = () => openEditor("work", i);
+                  remove.onclick = () => removeWork(i);
+                  works.append(row);
+                });
+              }
+              textAt("#add span", rows.length ? "다른 작업 추가" : "작업 추가");
+              textAt("#travel span", state.visits ? "출장 " + state.visits + "회" : "출장 추가");
+            }
+            function renderResult(d) {
+              const { best, bestSub, direct, diff } = d;
+              const quotes = $("#quotes");
+              quotes.replaceChildren();
+              $("#result").classList.toggle("single", !bestSub);
+              $("#billed").hidden = !!bestSub;
+              if (!bestSub) {
+                textAt("#billed span", "월 " + d.count + "건 / 총 " + time(d.actual));
+                textAt("#billed strong", "청구 시간 " + time(d.billed));
+              }
+              for (const r of bestSub ? [direct, bestSub] : [direct]) {
+                const line = document.createElement("div"),
+                  label = document.createElement("span"),
+                  value = document.createElement("b");
+                line.className = "quote";
+                if (r.cost === best.cost) {
+                  line.classList.add("best");
+                  label.innerHTML = icon("check");
+                }
+                label.append(r.name + (r.id ? " 구독" : ""));
+                value.textContent = cash(r.cost);
+                if (!bestSub) {
+                  value.classList.toggle("long", value.textContent.length > 8);
+                  const month = document.createElement("small");
+                  month.textContent = "월";
+                  value.prepend(month, " ");
+                } else line.classList.toggle("long", value.textContent.length > 8);
+                line.append(label, value);
+                quotes.append(line);
+              }
+              textAt(
+                "#delta",
+                !bestSub
+                  ? "구독 중에도 건별로 청구하는 작업입니다."
+                  : diff
+                    ? "월 " + cash(diff) + " 차이"
+                    : "두 요금이 같습니다",
+              );
+              const notes = [];
+              if (bestSub?.over) {
+                notes.push(
+                  bestSub.name +
+                    " 요금에 초과 " +
+                    time(bestSub.over) +
+                    " 비용 " +
+                    cash(bestSub.extra) +
+                    "이 포함됩니다.",
+                  overWarning,
+                );
+              }
+              if (d.travel) notes.push("출장비 " + cash(d.travel) + " 포함");
+              if (d.jobs.some((j) => j.kind >= 3)) notes.push("긴급 대응은 일정과 요금을 미리 협의합니다.");
+              $("#note").hidden = !notes.length;
+              textAt("#note", notes.join(" "));
             }
             function refresh() {
               version++;
               clearTimeout(messageTimer);
-              const { n, minutes, visits, rush, kind } = state;
-              $$("[name=kind]").forEach((el) => (el.checked = +el.value === kind));
-              $("#rush").value = rush;
-              const slider = $("#number");
-              slider.value = n;
-              slider.style.setProperty("--progress", ((n - 1) / 23) * 100 + "%");
-              slider.setAttribute("aria-valuetext", n + "건");
-              for (const id of ["#stepper", "#visits"]) {
-                const v = id === "#visits",
-                  m = v ? visits : n;
-                setDisabled($(id + " .minus"), v ? m <= 0 : m <= 1);
-                setDisabled($(id + " .plus"), m >= (v ? 99 : 24));
-                textAt(id + " output", m + (v ? "회" : "건"));
-              }
-              $$("[data-min]").forEach((el) =>
-                el.setAttribute("aria-pressed", String(!$("#minutes").value && minutes === +el.dataset.min)),
-              );
-              textAt("#timeHint", manual.getAttribute("aria-invalid") === "true" ? "" : "월 " + time(n * minutes));
-              textAt(
-                "#addons",
-                [
-                  visits ? "방문 " + visits + "회" : "",
-                  detailed.open ? "" : ["", "당일 긴급", "심야 또는 휴일"][rush],
-                ]
-                  .filter(Boolean)
-                  .join(" / "),
-              );
-              const rows = activeRows();
-              const ready = !!rows?.length;
-              $("#result").hidden = !ready;
-              $("#reason").hidden = !ready;
-              $("#notice").hidden = ready;
-              if (!ready) {
-                draft = "";
-                setCopy($(".copy"), "default");
-                textAt("#workTotal", rows ? "작업 없음" : "");
-                textAt("#live", "");
-                textAt(
-                  "#notice",
-                  rows
-                    ? "작업을 추가하면 예상 요금이 표시됩니다."
-                    : "입력값을 수정하면 예상 요금이 다시 표시됩니다.",
-                );
+              renderInputs();
+              const hasWork = state.rows.length > 0;
+              $("#reason").hidden = $("#result").hidden = !hasWork;
+              $("#empty").hidden = hasWork;
+              const result = hasWork ? calc(state.rows, state.visits) : null;
+              draft = result ? detailsFor(result) : "";
+              setCopy($(".copy"), "default");
+              if (!result) {
+                $("#reason").open = false;
+                $("#quotes").replaceChildren();
+                $("#explain").replaceChildren();
+                textAt("#live", $("#empty").textContent);
                 return;
               }
-              const result = calc(rows, visits);
-              textAt(
-                "#workTotal",
-                "총 " + result.count.toLocaleString("ko-KR") + "건 / " + time(result.actual),
-              );
-              draft = detailsFor(result);
-              compare(result);
-              setCopy($(".copy"), "default");
-              if (!$("#calculator").open) return;
-              messageTimer = setTimeout(
-                () =>
-                  textAt(
-                    "#live",
-                    result.best.name +
-                      ", 월 예상 요금 " +
-                      won(result.best.cost) +
-                      ". " +
-                      $("#delta").textContent,
-                  ),
-                200,
-              );
+              renderResult(result);
+              if ($("#calculator").open)
+                messageTimer = setTimeout(
+                  () =>
+                    textAt(
+                      "#live",
+                      $("#quotes").innerText.trim().replace(/\s+/g, " ") + ". " + $("#delta").textContent,
+                    ),
+                  200,
+                );
+            }
+            function reset() {
+              state.rows = [{ kind: 0, minutes: 30, n: 6 }];
+              state.visits = 0;
+              state.list = false;
+              $("#reason").open = false;
+              refresh();
+            }
+            function restoreFocus(button) {
+              button.focus({ preventScroll: true });
+              button.scrollIntoView({ block: "nearest", behavior: "instant" });
+            }
+            function removeWork(i) {
+              state.rows.splice(i, 1);
+              refresh();
+              const next = works.children[Math.min(i, works.childElementCount - 1)];
+              restoreFocus(next?.querySelector(".edit") || $("#add"));
             }
 
+            let field, position;
+            names.forEach((name, i) => {
+              $("#kind").add(new Option(name, String(i)));
+              const choice = document.createElement("button");
+              choice.className = "choice";
+              choice.textContent = name;
+              choice.onclick = () => {
+                state.rows[0].kind = i;
+                applyChange();
+              };
+              $("#options").append(choice);
+            });
+            function openEditor(key, i = 0) {
+              field = key;
+              position = i;
+              const work = key === "work" || key === "add";
+              const job = key === "add" ? { kind: 0, minutes: 30, n: 1 } : state.rows[i];
+              textAt("#editorTitle", titles[key]);
+              $("#types").hidden = key !== "kind";
+              form.hidden = key === "kind";
+              $("#error").hidden = true;
+              $("#typeField").hidden = $("#workHelp").hidden = !work;
+              $(".presets").hidden = key !== "minutes";
+              $("#travelHelp").hidden = key !== "visits";
+              textAt(".apply", key === "add" ? "추가하기" : "적용하기");
+              if (key === "kind") {
+                $$(".choice").forEach((button, k) => {
+                  button.setAttribute("aria-pressed", String(k === job.kind));
+                  button.textContent = names[k];
+                  if (k === job.kind) button.insertAdjacentHTML("beforeend", icon("check"));
+                });
+              }
+              if (work) $("#kind").value = String(job.kind);
+              for (const input of inputs) {
+                const show = work ? input.id !== "visits" : input.id === key;
+                input.parentElement.hidden = input.disabled = !show;
+                input.removeAttribute("aria-invalid");
+                input.removeAttribute("aria-describedby");
+                if (show) input.value = input.id === "visits" ? state.visits : job[input.id];
+              }
+              editor.showModal();
+              if (key === "n" || key === "visits") {
+                const input = $("#" + key);
+                input.focus({ preventScroll: true });
+                input.select();
+              }
+            }
+            function applyChange() {
+              editor.close();
+              if (field === "add") state.list = state.rows.length > 1;
+              refresh();
+              const target =
+                field === "work"
+                  ? works.children[position].querySelector(".edit")
+                  : field === "add"
+                    ? $("#add")
+                    : field === "visits"
+                      ? $("#travel")
+                      : $('[data-edit="' + field + '"]');
+              restoreFocus(target);
+            }
+            function validInputs() {
+              let first;
+              for (const input of inputs) {
+                if (input.disabled) continue;
+                const [min, max] = limits[input.id],
+                  raw = input.value.trim();
+                const valid = /^\d+$/.test(raw) && Number(raw) >= min && Number(raw) <= max;
+                input.setAttribute("aria-invalid", String(!valid));
+                if (!valid && !first) {
+                  first = input;
+                  input.setAttribute("aria-describedby", "error");
+                } else input.removeAttribute("aria-describedby");
+              }
+              $("#error").hidden = !first;
+              if (first) textAt("#error", limits[first.id][2]);
+              return !first;
+            }
+            form.oninput = () => {
+              if (!$("#error").hidden) validInputs();
+            };
+            form.onsubmit = (e) => {
+              e.preventDefault();
+              if (!validInputs()) {
+                $('input[aria-invalid="true"]').focus();
+                return;
+              }
+              if (field === "work" || field === "add") {
+                const job = {
+                  kind: Number($("#kind").value),
+                  minutes: Number($("#minutes").value),
+                  n: Number($("#n").value),
+                };
+                if (field === "work") state.rows[position] = job;
+                else state.rows.push(job);
+              } else if (field === "visits") state.visits = Number($("#visits").value);
+              else state.rows[0][field] = Number($("#" + field).value);
+              applyChange();
+            };
+            $$("[data-min]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  state.rows[0].minutes = Number(b.dataset.min);
+                  applyChange();
+                }),
+            );
+            $$("[data-edit]").forEach((b) => (b.onclick = () => openEditor(b.dataset.edit)));
+            $("#cancel").onclick = () => editor.close();
+            $("#clearWork").onclick = () => {
+              editor.close();
+              removeWork(0);
+            };
+            $("#add").onclick = () => openEditor("add");
+            $("#travel").onclick = () => openEditor("visits");
+            $("#reset").onclick = () => {
+              reset();
+              if ($("#calculator").getBoundingClientRect().top < 0)
+                $("#calculator").scrollIntoView({ block: "start", behavior: "instant" });
+            };
+            function setDisabled(el, is) {
+              el.disabled = is;
+              el.setAttribute("aria-disabled", String(is));
+            }
             function setCopy(el, status) {
               clearTimeout(el.dismiss);
               el.dataset.state = status;
@@ -4197,85 +3590,9 @@
               el.dismiss = setTimeout(() => setCopy(el, "default"), 2400);
             }
             $("#close").onclick = () => $("#manual").close();
-            $$(".copy").forEach((el) => el.addEventListener("click", () => copy(el)));
-            $$("[name=kind]").forEach(
-              (el) =>
-                (el.onchange = () => {
-                  state.kind = +el.value;
-                  refresh();
-                }),
-            );
-            $("#number").oninput = (e) => {
-              state.n = +e.target.value;
-              refresh();
-            };
-            $$(".stepper button").forEach(
-              (b) =>
-                (b.onclick = () => {
-                  const v = b.parentNode.id === "visits";
-                  const key = v ? "visits" : "n";
-                  state[key] = Math.max(
-                    v ? 0 : 1,
-                    Math.min(v ? 99 : 24, state[key] + (b.classList.contains("plus") ? 1 : -1)),
-                  );
-                  refresh();
-                }),
-            );
-            $("#rush").onchange = (e) => {
-              state.rush = +e.target.value;
-              refresh();
-            };
-            const manual = $("#minutes");
-            function valid(flag) {
-              manual.setAttribute("aria-invalid", String(!flag));
-              $("#invalid").hidden = flag;
-              $(".custom").classList.toggle("on", !!manual.value);
-            }
-            function edit(blur) {
-              const v = manual.value.trim();
-              if (!v && blur) {
-                manual.value = $('[data-min="' + state.minutes + '"]') ? "" : String(state.minutes);
-                valid(true);
-                refresh();
-                return;
-              }
-              if (!/^\d{1,4}$/.test(v) || +v < 1 || +v > 1440) {
-                valid(false);
-                refresh();
-                return;
-              }
-              valid(true);
-              state.minutes = +v;
-              refresh();
-            }
-            manual.oninput = () => edit(false);
-            manual.onblur = () => edit(true);
-            manual.onkeydown = (e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                manual.blur();
-              }
-            };
-            function preset(m) {
-              manual.value = "";
-              valid(true);
-              state.minutes = m;
-              refresh();
-            }
-            $$("[data-min]").forEach((el) => (el.onclick = () => preset(+el.dataset.min)));
-            $("#reset").onclick = () => {
-              state = { ...initial };
-              edited = false;
-              detailed.open = false;
-              workItems.replaceChildren();
-              $("#simple").hidden = false;
-              $("#urgency").hidden = false;
-              $("#workError").hidden = true;
-              $("#more").open = false;
-              $("#reason").open = false;
-              preset(30);
-            };
-            refresh();
+            $(".copy").onclick = (e) => copy(e.currentTarget);
+
+            reset();
           })();
         </script>
         <section id="terms" aria-labelledby="terms-title">
