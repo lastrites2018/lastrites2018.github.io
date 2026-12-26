@@ -1061,6 +1061,17 @@
       .activity dl {
         margin: 8px 0;
       }
+      .activity > p {
+        margin-top: 16px;
+        font-size: 15px;
+        line-height: 1.7;
+        text-wrap: balance;
+      }
+      @container (min-width: 580px) {
+        .activity > p span {
+          display: block;
+        }
+      }
       .activity dl > div {
         display: flex;
         align-items: center;
@@ -4421,8 +4432,8 @@
             <p class="identity"><strong>김재완</strong> AI 네이티브 프로덕트 엔지니어</p>
             <p>
               2020년부터 부동산과 금융 서비스를 직접 만들고 운영해 왔습니다.
-              <button type="button" class="term" aria-describedby="term-frontend">프론트엔드</button>에서 시작해 지금은
-              서버, 결제 시스템과 클라우드 운영까지 맡고 있습니다.
+              <button type="button" class="term" aria-describedby="term-frontend">프론트엔드</button> 개발을 주도하며
+              쌓은 경험에 AI를 더해 서버 개발과 결제 시스템, 클라우드 운영까지 업무 범위를 넓혔습니다.
             </p>
             <div class="profile-links">
               <a
@@ -4533,6 +4544,10 @@
                 <dd class="count">8.9배</dd>
               </div>
             </dl>
+            <p>
+              <span>대출진단 기능을 점검할 때는 AI 에이전트 10개에 테스트 파일 110개를 나눠 검토하도록 했습니다.</span>
+              그 과정에서 실제 진단 결과가 잘못 표시돼도 통과하던 테스트를 찾아 바로잡았습니다.
+            </p>
           </div>
           <ol class="timeline" aria-label="주요 개발 경험">
             <li>
@@ -4547,8 +4562,8 @@
                   </a>
                 </h3>
                 <p>
-                  프론트엔드 초기 구축을 전담하고, 2026년까지 개발과 유지보수를 맡았습니다. 지도와 거래 사례 상세 화면을 비롯한
-                  주요 기능을 개발했습니다.
+                  부동산 가치평가 지도 서비스의 프로토타입 단계부터 프론트엔드 개발을 주도했습니다.
+                  지도 검색과 거래 사례 조회부터 부동산 추정가 보고서의 유료 판매, 결제와 환불까지 구현했습니다.
                 </p>
               </div>
             </li>
@@ -4577,9 +4592,8 @@
               <div>
                 <h3>AI와 함께 확장한 개발 역량</h3>
                 <p>
-                  2024년부터 AI를 실무에 적극적으로 활용하기 시작했습니다. 2022년에는 감정평가 플랫폼의 화면을
-                  개발했고, 2026년에는 같은 플랫폼의 개편을 맡아 서버와 금융기관별 업무 로직까지 구현했습니다.
-                  클라우드 인프라 운영과 비용 최적화도 담당했습니다.
+                  2024년부터 AI를 실무에 적극적으로 활용했습니다. 2026년에는 앞서 프론트엔드를 구축했던 감정평가
+                  플랫폼을 개편하며 서버 개발과 금융기관별 업무 규칙 구현까지 맡았습니다.
                 </p>
               </div>
             </li>
@@ -4592,7 +4606,7 @@
             <h3 id="colleague-title">아끼는 동료를 위한 기술지원</h3>
             <p>함께 일하는 시간은 끝나도, 그 사람이 잘됐으면 하는 마음은 남습니다.</p>
             <p>
-              함께 일하며 신뢰를 쌓았고, 앞으로도 응원하고 싶은 동료의 개인적인 기술지원 요청에는
+              함께 일하며 신뢰를 쌓은 동료의 개인적인 기술지원 요청에는
               <strong>정가의 ⅓만 받습니다.</strong>
             </p>
             <p>
