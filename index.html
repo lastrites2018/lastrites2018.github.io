@@ -2533,7 +2533,10 @@
         }
         .print-basis {
           color: var(--muted);
-          margin-top: 12px;
+          margin-top: 8px;
+        }
+        .plans .desc {
+          margin-bottom: 12px;
         }
         .intro,
         .aside,
@@ -2602,7 +2605,7 @@
         }
         .tier {
           display: block;
-          padding: 10px;
+          padding: 8px;
         }
         .amount {
           font-size: 15pt;
@@ -2669,7 +2672,7 @@
         }
         .contact {
           padding: 4px 0;
-          margin-top: 20px;
+          margin-top: 10px;
         }
         .contact h2 {
           font-size: 13pt;
@@ -2882,6 +2885,7 @@
           <p class="rate-guide">
             기술 자문으로 해결 방향을 제시하고, 필요하면 합의한 범위에서 직접 수정하고 검증합니다.
             <strong>소스 코드를 직접 분석하면 수정 여부와 관계없이 코드 분석 요금을 적용합니다.</strong>
+            자문 중 코드 분석이나 직접 수정이 필요해지면, 진행 전에 기존 자문 시간의 정산 방식과 예상 총비용을 함께 정합니다.
           </p>
           <p class="rate-guide">
             <strong>어떤 지원이 필요한지 모르셔도 괜찮습니다.</strong>
@@ -2912,13 +2916,14 @@
             </h2>
           </div>
           <p class="plan-benefit">
-            <strong>기술적인 판단과 검토가 자주 필요하다면 정기 지원이 유리할 수 있습니다.</strong>
+            <strong>기술적인 판단과 검토가 자주 필요하거나, 기존 서비스를 꾸준히 개선하고 싶다면 정기 지원이 유리할 수 있습니다.</strong>
             구독에 포함된 작업은 건별 최소 시간 없이 한 달간 실제로 작업한 시간을 합산합니다.
           </p>
           <p class="desc">
             기존 시스템의 설계 검토, 기술 교육, <button type="button" class="term" aria-describedby="term-infra">인프라</button>
-            자문과 <button type="button" class="term" aria-describedby="term-review">코드 리뷰</button>를 정기적으로 받을 수 있습니다.
-            합의한 범위의 오류 수정과 검증도 포함됩니다. 미리 요청하신 일정은 월 약정 시간 안에서만 우선 배정합니다.
+            자문과 <span class="with-ref"><button type="button" class="term" aria-describedby="term-review">코드 리뷰</button>를</span> 정기적으로 받을 수 있습니다.
+            오류 수정과 검증은 물론, <strong>기존 기능의 소규모 개선</strong>도 범위와 일정을 협의해 진행합니다.
+            미리 요청하신 일정은 월 약정 시간 안에서만 우선 배정합니다.
           </p>
           <div class="tiers">
             <article class="tier">
@@ -3199,10 +3204,16 @@
               flex-flow: column;
               padding: 17px 0;
             }
-            .minimum {
+            .minimum,
+            .plan-parts {
               margin-top: -6px;
               font-size: 14px;
               color: var(--muted);
+            }
+            .plan-parts {
+              display: flex;
+              flex-wrap: wrap;
+              gap: 2px 4px;
             }
             .quote {
               display: flex;
@@ -3407,7 +3418,8 @@
                 gap: 22px;
                 padding-block: 16px 22px;
               }
-              .minimum {
+              .minimum,
+              .plan-parts {
                 margin-top: -14px;
               }
               .quote {
@@ -3838,8 +3850,8 @@
               </div>
               <p id="travelHelp">방문 1회당 15만 원입니다. 원격 지원은 0회를 입력하세요.</p>
               <p id="workHelp">
-                지원 유형이나 건당 시간이 다르면 작업을 나눠 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수
-                있습니다.
+                서로 독립적인 작업을 나눠 입력해 주세요. 같은 문제의 진단과 수정은 작업 범위에 따라 한 건으로 정산할 수 있습니다.
+                건당 시간이 다르면 각각 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수 있습니다.
               </p>
               <p class="error" id="error" role="alert" hidden></p>
               <button type="submit" class="apply"></button>
@@ -3899,9 +3911,9 @@
             const summaries = categories.map((category) => category.querySelector(".rate-summary"));
             const minimums = categories.map((category) => category.closest("tr").lastElementChild.textContent);
             const hints = [
-              "설계와 운영 방향을 함께 검토합니다. 소스 코드를 직접 분석해야 한다면 ‘코드 분석과 오류 진단’을 선택하세요.",
+              "설계와 운영 방향을 검토합니다. 클라우드 청구 내역과 사용량 자료 검토도 포함됩니다. 소스 코드 분석은 ‘코드 분석과 오류 진단’을 선택하세요.",
               "코드를 수정하지 않고 원인과 해결 방법만 확인해도 건별 지원은 최소 2시간으로 계산합니다.",
-              "일반 인프라 자문과 배포 계획 검토는 기술 자문입니다. 운영 환경 변경, 실시간 작업 지휘와 배포 결과 검증은 사전 승인 후 건별로 청구합니다.",
+              "일반 인프라 자문과 배포 계획 검토는 기술 자문입니다. 운영 환경에 접속해 점검하거나 설정을 변경하는 작업, 실시간 작업 지휘와 배포 결과 검증은 사전 승인 후 건별로 청구합니다.",
               "기존 일정을 조정해 요청 당일에 착수할 때만 당일 긴급 요금을 적용합니다.",
               "한국 시각 밤 10시부터 다음 날 오전 6시까지 또는 주말과 공휴일에 실제로 긴급 작업을 할 때 적용합니다.",
             ];
@@ -4036,6 +4048,12 @@
               const option = best.id ? best.name + " 구독" : best.name;
               return option + "이 월 " + cash(diff) + " 저렴합니다.";
             }
+            function planParts(r, d) {
+              const parts = [subscriptionParts(r)];
+              if (d.separate) parts.push("구독 외 작업비 " + cash(d.separate));
+              if (d.travel) parts.push("출장비 " + cash(d.travel));
+              return parts;
+            }
             function detailsFor(d) {
               const lines = d.jobs.map((j, i) => [
                 (d.jobs.length > 1 ? i + 1 + ". " : "") + names[j.kind] + " (건별 기준)",
@@ -4056,7 +4074,6 @@
               ]);
               if (d.travel) lines.push(["출장비", state.visits + "회 × " + cash(visitFee) + " = " + cash(d.travel)]);
               const travel = d.travel ? " + 출장비 " + cash(d.travel) : "";
-              const separate = d.separate ? " + 구독 외 작업비 " + cash(d.separate) : "";
               lines.push([
                 "건별 지원",
                 d.travel
@@ -4071,15 +4088,14 @@
                     "월 " +
                       time(r.allowed) +
                       " / " +
-                      subscriptionParts(r) +
-                      separate +
-                      travel +
+                      planParts(r, d).join(" + ") +
                       (r.over || d.separate || d.travel ? " = " + cash(r.cost) : "") +
                       (r.left ? " (" + time(r.left) + " 남음)" : ""),
                   ]);
                 }
               }
               const why = [minimumRule];
+              if (d.count > 1) why.push("각 건을 독립된 작업으로 계산했습니다. 같은 문제의 진단과 수정은 합의에 따라 한 건으로 정산할 수 있습니다.");
               if (d.subs.length) {
                 why.push(roundRule);
                 if (d.subs.some((r) => r.over))
@@ -4275,6 +4291,15 @@
                     description.textContent = hint;
                     quotes.append(description);
                   }
+                } else if (d.separate) {
+                  const breakdown = document.createElement("p");
+                  breakdown.className = "plan-parts";
+                  planParts(r, d).forEach((part, i) => {
+                    const item = document.createElement("span");
+                    item.textContent = (i ? " + " : "") + part;
+                    breakdown.append(item);
+                  });
+                  quotes.append(breakdown);
                 }
               }
               textAt("#delta", comparison(d));
@@ -4546,7 +4571,14 @@
               </svg>
             </summary>
             <ul>
-              <li>같은 작업을 여러 날에 걸쳐 진행해도 <strong>최소 시간은 착수할 때 한 번만</strong> 적용합니다. 초과분은 분 단위로 계산합니다.</li>
+              <li>
+                같은 문제의 진단과 수정은 합의에 따라 한 건으로 정산할 수 있습니다.
+                여러 날에 걸쳐도 <strong>최소 시간은 건당 한 번만</strong> 적용하고 초과분은 분 단위로 계산합니다.
+              </li>
+              <li>
+                제공해 주신 청구 내역과 사용량 자료를 바탕으로 <strong>클라우드 비용 절감 방향을 검토하는 일은 기술 자문</strong>에 해당합니다.
+                실제 운영 환경에 접근해 점검하거나 설정을 변경하는 작업에는 인프라 요금을 적용합니다.
+              </li>
               <li>
                 <strong>당일 긴급 요금</strong>은 기존 일정을 조정해 요청 당일 착수할 때 적용합니다. <strong>심야 또는 휴일 긴급 요금</strong>은 한국
                 시각 밤 10시부터 다음 날 오전 6시까지 또는 토요일, 일요일과 공휴일에 실제로 긴급 작업을 할 때 적용합니다.
@@ -4648,8 +4680,8 @@
                 수 있습니다. 범위를 바꾸거나 정한 비용이나 시간을 넘기기 전에 추가 승인을 받습니다. 부가세가 적용되면 별도로 청구합니다.
               </li>
               <li>
-                <strong>신규 기능 개발과 시스템 구축</strong>은 기본 기술지원 범위에 포함되지 않습니다.
-                별도 프로젝트는 내용과 일정에 따라 진행 여부를 협의합니다.
+                <strong>기존 기능의 소규모 개선은 월 정기 지원에 포함됩니다.</strong> 범위와 일정은 요청별로 정합니다.
+                신규 기능 개발과 시스템 구축은 작업 범위와 비용을 별도로 협의합니다.
               </li>
               <li>
                 <strong>짧은 질문에도</strong> 기존 작업, 자료와 코드를 확인한 시간이 포함됩니다. 환경 준비, 회의, 분석, 수정, 검증과
@@ -4711,7 +4743,10 @@
                   ></span
                 >
               </h3>
-              <p>클라우드 비용이 부담된다면, 청구 내역과 실제 사용량을 분석해 어디서 얼마나 줄일 수 있는지 진단해 드립니다.</p>
+              <p>
+                제공해 주신 청구 내역과 사용량 자료를 검토해 어디서 얼마나 줄일 수 있는지 진단해 드립니다.
+                자료 검토는 기술 자문에 해당합니다. 실제 운영 환경에 접속해 점검하거나 설정을 변경할 때는 인프라 요금을 적용합니다.
+              </p>
             </article>
             <article>
               <h3 class="products-title">
@@ -4928,7 +4963,7 @@
                 </p>
                 <p>
                   건별 자문은 시간당 15만 원(최소 1시간)입니다.
-                  <strong>코드 분석은 건별 최소 2시간에 30만 원</strong>입니다. 분석 전에 자문 시간 정산 방식과 총비용을 함께 정합니다.
+                  <strong>코드 분석은 건별 최소 2시간에 30만 원</strong>입니다. 자문 중 코드 분석이나 직접 수정이 필요하면 진행 전에 자문 시간 정산 방식과 예상 총비용을 함께 정합니다.
                 </p>
               </details>
               <details>
