@@ -3122,7 +3122,8 @@
             }
             .controls {
               display: flex;
-              gap: 24px;
+              flex-wrap: wrap;
+              gap: 6px 24px;
               padding-top: 7px;
               margin-top: 8px;
             }
@@ -3136,6 +3137,36 @@
             }
             .controls svg {
               width: 17px;
+            }
+            #travel.has-visits {
+              position: relative;
+              isolation: isolate;
+              padding-inline: 9px;
+              gap: 5px;
+              color: var(--accent);
+              font-weight: 665;
+            }
+            #travel.has-visits::before {
+              content: "";
+              position: absolute;
+              inset: 4px 0;
+              z-index: -1;
+              background: var(--pale);
+              border-radius: 7px;
+            }
+            #travel .change {
+              display: none;
+            }
+            #travel.has-visits .change {
+              display: inline-flex;
+              align-items: center;
+              gap: 3px;
+              margin-left: 4px;
+              font-size: 13px;
+            }
+            #travel .change svg {
+              width: 14px;
+              height: 14px;
             }
             .controls #add.start {
               color: var(--accent);
@@ -3504,11 +3535,12 @@
             }
 
             dialog {
+              --dialog-pad: 21px;
               width: min(430px, 100% - 24px);
               max-height: calc(100dvh - 30px);
               overscroll-behavior: contain;
               border: 0;
-              padding: 14px 21px 21px;
+              padding: 14px var(--dialog-pad) 21px;
               background: var(--surface);
               color: var(--ink);
               border-radius: 19px;
@@ -3568,6 +3600,9 @@
               display: block;
               position: relative;
             }
+            .select-field {
+              margin-top: 6px;
+            }
             #typePrice {
               float: right;
               color: var(--accent);
@@ -3576,12 +3611,14 @@
               -webkit-appearance: none;
               appearance: none;
               cursor: pointer;
+              margin-top: 0;
               padding-right: 34px;
               min-height: 46px;
             }
             .select-field [data-icon] {
               position: absolute;
-              bottom: 14px;
+              top: 50%;
+              transform: translateY(-50%);
               right: 11px;
               pointer-events: none;
             }
@@ -3672,7 +3709,8 @@
             }
             @media (max-width: 380px) {
               dialog {
-                padding: 12px 14px;
+                --dialog-pad: 14px;
+                padding: 12px var(--dialog-pad);
               }
               dialog .choice {
                 font-size: 15px;
@@ -3700,6 +3738,91 @@
               }
               #types p {
                 line-height: 1.4;
+              }
+            }
+            @media (orientation: landscape) and (max-height: 610px) and ((max-width: 760px) or (pointer: coarse)) {
+              @container (width >= 500px) {
+                .layout:has(.work + .work) {
+                  grid-template-columns: repeat(2, minmax(0, 1fr));
+                  gap: 0 20px;
+                  align-items: end;
+                }
+                @supports (grid-template-rows: subgrid) {
+                  /* 안내문이 길어져도 마지막 작업 옆에 금액과 비교 결과를 둔다. */
+                  .layout:has(.work + .work):has(#result:not(.single)) {
+                    grid-template-rows: 1fr auto auto;
+                  }
+                  .layout:has(.work + .work):has(#result:not(.single)) > section:first-child {
+                    grid-row: 1 / 3;
+                  }
+                  .layout:has(.work + .work) #result:not(.single) {
+                    container-type: normal;
+                    display: grid;
+                    grid-area: 1 / 2 / 4 / 3;
+                    grid-template-rows: subgrid;
+                    align-self: stretch;
+                    border-block: 0;
+                    border-left: 1px solid var(--line);
+                    padding-left: 16px;
+                  }
+                  .layout:has(.work + .work) #result:not(.single) #quotes {
+                    container-type: inline-size;
+                    align-self: end;
+                    padding-block: 8px;
+                    gap: 12px;
+                  }
+                  .layout:has(.work + .work) :is(.plan-parts, .minimum) {
+                    margin-top: -6px;
+                  }
+                }
+              }
+              #editor:has(form:not([hidden]) .apply:not([hidden])) {
+                padding-bottom: 0;
+                scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+              }
+              #editor form {
+                display: flex;
+                flex-direction: column;
+              }
+              #workType {
+                display: contents;
+              }
+              #editor label[for="kind"] {
+                margin-top: 0;
+              }
+              #typeHint,
+              #workHelp,
+              .apply-bar {
+                order: 1;
+              }
+              .apply-bar:has(.apply:not([hidden])) {
+                position: sticky;
+                bottom: 0;
+                z-index: 1;
+                margin: 14px calc(-1 * var(--dialog-pad)) 0;
+                padding: 10px var(--dialog-pad) max(13px, env(safe-area-inset-bottom));
+                border-top: 1px solid var(--line);
+                background: var(--surface);
+              }
+              .apply {
+                margin-top: 0;
+              }
+              .apply-bar .error {
+                margin: 0 0 8px;
+              }
+            }
+            @media (orientation: landscape) and (max-height: 360px) and ((max-width: 760px) or (pointer: coarse)) {
+              #editor {
+                padding-top: 5px;
+              }
+              #editor form {
+                margin-top: 2px;
+              }
+              #editor .numbers label {
+                margin-top: 6px;
+              }
+              #typeHint {
+                margin-top: 16px;
               }
             }
             @media (hover: hover) {
@@ -3766,7 +3889,10 @@
                   <button id="add" aria-haspopup="dialog">
                     <i data-icon="plus"></i><span>작업 추가</span><i data-icon="chev"></i>
                   </button>
-                  <button id="travel" aria-haspopup="dialog"><i data-icon="pin"></i><span>출장 추가</span></button>
+                  <button id="travel" aria-haspopup="dialog">
+                    <i data-icon="pin"></i><span>출장 추가</span>
+                    <span class="change"><i data-icon="pencil"></i>변경</span>
+                  </button>
                   <button id="showExample" hidden>예시 보기</button>
                 </div>
               </section>
@@ -3809,8 +3935,8 @@
             </div>
             <form novalidate>
               <div id="workType">
-                <div id="typeField" class="select-field">
-                  <label for="kind">지원 유형<span id="typePrice"></span></label>
+                <label for="kind">지원 유형<span id="typePrice"></span></label>
+                <div class="select-field">
                   <select id="kind" aria-describedby="typeHint"></select>
                   <i data-icon="chev"></i>
                 </div>
@@ -3856,8 +3982,10 @@
               <p id="workHelp">
                 독립된 작업은 따로 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수 있습니다. 같은 문제의 진단과 수정은 합의해 한 건으로 정산할 수 있습니다.
               </p>
-              <p class="error" id="error" role="alert" hidden></p>
-              <button type="submit" class="apply"></button>
+              <div class="apply-bar">
+                <p class="error" id="error" role="alert" hidden></p>
+                <button type="submit" class="apply"></button>
+              </div>
             </form>
           </dialog>
           <dialog id="manual" aria-labelledby="copy-title">
@@ -3880,6 +4008,7 @@
             const icons = {
               tap: "M6 7a5 5 0 0 1 10 0M9.5 13V7a1.5 1.5 0 0 1 3 0v4l6 1.5a2 2 0 0 1 1.5 2.2L19 20a2 2 0 0 1-2 1.7h-6a3 3 0 0 1-2.3-1.1L4 15a1.7 1.7 0 0 1 2.4-2.4l3.1 2.6V13",
               pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0",
+              pencil: "m14.5 5.5 4 4M4 20l4.3-1L21 6.3a1.6 1.6 0 0 0 0-2.2l-1.1-1.2a1.6 1.6 0 0 0-2.3 0L5 15.6Z",
               reset: "M3 4v6h6M3.6 9.5a9 9 0 1 1 .6 7",
               check: "M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 1 1 19 0M8 12l2.7 2.7L16.5 9",
 
@@ -4189,18 +4318,40 @@
               add: "작업 추가",
             };
 
+            function calculatorViewport() {
+              const viewport = window.visualViewport;
+              const offset = viewport?.offsetTop ?? 0;
+              return {
+                top: offset + document.querySelector(".header").offsetHeight,
+                bottom: offset + (viewport?.height ?? innerHeight),
+              };
+            }
             function revealCalculator() {
               if (!calculator.open) return;
               const layout = $(".layout").getBoundingClientRect();
-              const viewport = window.visualViewport;
-              const offset = viewport?.offsetTop ?? 0;
-              const top = offset + document.querySelector(".header").offsetHeight + 12;
-              const bottom = offset + (viewport?.height ?? innerHeight) - 12;
+              const bounds = calculatorViewport();
+              const top = bounds.top + 12;
+              const bottom = bounds.bottom - 12;
               if (layout.top >= top && layout.bottom <= bottom) return;
 
               // 공간이 부족하면 제목보다 입력란과 결과를 우선해서 보여 준다.
               const start = Math.max(calculator.getBoundingClientRect().top, layout.bottom - (bottom - top));
               window.scrollBy({ top: Math.min(start, layout.top) - top, behavior: "auto" });
+            }
+
+            function revealAddedWork() {
+              if (!calculator.open || editor.open || !works.lastElementChild) return;
+              const { top, bottom } = calculatorViewport();
+              const last = works.lastElementChild.getBoundingClientRect();
+              const start = Math.min(last.top, $("#quotes .quote").getBoundingClientRect().top);
+              const end = Math.max(last.bottom, $("#delta").getBoundingClientRect().bottom);
+              if (start >= top && end <= bottom) return;
+
+              // 가로 화면에서는 첫 요금이 고정 메뉴 뒤에 가려질 수도 있다.
+              const distance = end > bottom
+                ? Math.min(end - bottom + 12, Math.max(0, start - top - 4))
+                : -Math.min(top - start + 8, bottom - end);
+              if (distance) window.scrollBy({ top: distance, behavior: "auto" });
             }
 
             let firstOpen = true;
@@ -4266,6 +4417,7 @@
               textAt("#add span", state.example ? "내 조건으로 시작" : rows.length ? "다른 작업 추가" : "작업 추가");
               $("#showExample").hidden = rows.length > 0;
               $("#travel").hidden = !rows.length;
+              $("#travel").classList.toggle("has-visits", state.visits > 0);
               textAt("#travel span", state.visits ? "출장 " + state.visits + "회" : "출장 추가");
             }
             function minimumHint(jobs) {
@@ -4525,6 +4677,7 @@
               }
               showNumberControls();
               editor.showModal();
+              editor.scrollTop = 0;
               if (!mobilePicker.matches && quantities[key]) {
                 const input = $("#" + key);
                 input.focus({ preventScroll: true });
@@ -4544,7 +4697,10 @@
                     : field === "visits"
                       ? $("#travel")
                       : $('[data-edit="' + field + '"]');
-              restoreFocus(target);
+              if (field === "add" && state.list && mobilePicker.matches) {
+                target.focus({ preventScroll: true });
+                requestAnimationFrame(revealAddedWork);
+              } else restoreFocus(target);
             }
             function validInputs() {
               let first;
