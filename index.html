@@ -24,7 +24,7 @@
         font-style: normal;
         font-display: swap;
       }
-      /* 상단 로고 전용 서체. Fraunces Italic에서 로고에 쓰는 글자만 담았다. */
+      /* 상단 로고와 하단 서명에 쓰는 영문 글자만 담았다. */
       @font-face {
         font-family: "Fraunces";
         src: url("fonts/Fraunces-Logo-Italic.woff2") format("woff2");
@@ -210,17 +210,20 @@
         align-items: center;
         gap: 5%;
       }
-      .brand {
-        display: block;
+      .brand,
+      .signature-logo {
         white-space: nowrap;
         font-family: "Fraunces", "Pretendard Variable", Pretendard, sans-serif;
         font-style: italic;
         font-synthesis: none;
         font-weight: 780;
+        word-spacing: 0.095em;
+      }
+      .brand {
+        display: block;
         font-size: calc(clamp(53px, 5.32vw, 76px) * 0.995);
         line-height: 0.915;
         letter-spacing: -0.017em;
-        word-spacing: 0.095em;
         transform: translateY(-0.053em);
         color: inherit;
       }
@@ -1416,6 +1419,12 @@
         font-size: 14px;
         color: var(--muted);
       }
+      .signature-logo {
+        font-size: 16px;
+        line-height: 1;
+        letter-spacing: -0.012em;
+        margin-inline-end: 0.18em;
+      }
       .back {
         display: flex;
         align-items: center;
@@ -1687,6 +1696,9 @@
         }
         .foot {
           font-size: 12px;
+        }
+        .signature-logo {
+          font-size: 15px;
         }
       }
       @media (max-width: 560px) {
@@ -5382,7 +5394,7 @@
     </main>
     <footer>
       <div class="wrap foot">
-        <span>Better Call JW | 김재완</span
+        <span><span class="signature-logo" lang="en">Better Call JW</span> | 김재완</span
         ><a class="back" href="#top"
           >맨 위로
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3m-7 7 7-7 7 7" /></svg
