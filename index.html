@@ -3544,21 +3544,23 @@
               color: var(--accent);
               font-weight: 680;
             }
-            #typeField {
+            .select-field,
+            .numeric-field {
+              display: block;
               position: relative;
             }
             #typePrice {
               float: right;
               color: var(--accent);
             }
-            #kind {
+            .select-field select {
               -webkit-appearance: none;
               appearance: none;
               cursor: pointer;
               padding-right: 34px;
               min-height: 46px;
             }
-            #typeField [data-icon] {
+            .select-field [data-icon] {
               position: absolute;
               bottom: 14px;
               right: 11px;
@@ -3568,12 +3570,21 @@
               display: flex;
               gap: 12px;
             }
-            .numbers label {
+            .numbers > div {
               flex: 1;
               min-width: 0;
             }
-            .numbers input {
+            .numeric-field input {
               height: 46px;
+              padding-right: 34px;
+            }
+            .numeric-field span {
+              position: absolute;
+              right: 12px;
+              bottom: 11px;
+              color: var(--muted);
+              font-size: 16px;
+              pointer-events: none;
             }
             #editor .line button {
               flex: none;
@@ -3626,6 +3637,11 @@
               border: 1px solid var(--line);
               border-radius: 7px;
               font-size: 14px;
+            }
+            .presets button[aria-pressed="true"] {
+              color: var(--accent);
+              border-color: currentColor;
+              background: var(--soft);
             }
             #clearWork {
               margin-top: 6px;
@@ -3771,25 +3787,50 @@
             </div>
             <form novalidate>
               <div id="workType">
-                <div id="typeField">
+                <div id="typeField" class="select-field">
                   <label for="kind">지원 유형<span id="typePrice"></span></label>
                   <select id="kind" aria-describedby="typeHint"></select>
                   <i data-icon="chev"></i>
                 </div>
                 <p id="typeHint"></p>
               </div>
-              <div class="presets" role="group" aria-label="건당 시간 선택">
-                <button type="button" data-min="15">15분</button>
-                <button type="button" data-min="30">30분</button>
-                <button type="button" data-min="60">1시간</button>
-                <button type="button" data-min="120">2시간</button>
-              </div>
+              <div class="presets" role="group" hidden></div>
               <div class="numbers">
-                <label>건당 시간(분)<input id="minutes" type="text" inputmode="numeric" autocomplete="off" /></label>
-                <label>월 요청 건수<input id="n" type="text" inputmode="numeric" autocomplete="off" /></label>
-                <label>월 방문 횟수<input id="visits" type="text" inputmode="numeric" autocomplete="off" /></label>
+                <div>
+                  <label for="minutes">건당 시간</label>
+                  <div class="select-field" hidden>
+                    <select id="minutesChoice"></select>
+                    <i data-icon="chev"></i>
+                  </div>
+                  <div class="numeric-field">
+                    <input id="minutes" type="text" inputmode="numeric" autocomplete="off" aria-label="건당 시간(분)" />
+                    <span aria-hidden="true">분</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="n">월 요청 건수</label>
+                  <div class="select-field" hidden>
+                    <select id="nChoice"></select>
+                    <i data-icon="chev"></i>
+                  </div>
+                  <div class="numeric-field">
+                    <input id="n" type="text" inputmode="numeric" autocomplete="off" aria-label="월 요청 건수" />
+                    <span aria-hidden="true">건</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="visits">월 방문 횟수</label>
+                  <div class="select-field" hidden>
+                    <select id="visitsChoice"></select>
+                    <i data-icon="chev"></i>
+                  </div>
+                  <div class="numeric-field">
+                    <input id="visits" type="text" inputmode="numeric" autocomplete="off" aria-label="월 방문 횟수" />
+                    <span aria-hidden="true">회</span>
+                  </div>
+                </div>
               </div>
-              <p id="travelHelp">방문 1회당 15만 원입니다. 원격 지원은 0회를 입력하세요.</p>
+              <p id="travelHelp">방문 1회당 15만 원입니다.</p>
               <p id="workHelp">
                 독립된 작업은 따로 입력하세요. 평균을 쓰면 건별 요금이 낮게 나올 수 있습니다. 같은 문제의 진단과 수정은 합의해 한 건으로 정산할 수 있습니다.
               </p>
@@ -4093,6 +4134,25 @@
               editor = $("#editor"),
               form = $("form");
             const inputs = $$(".numbers input");
+            const mobilePicker = matchMedia("(max-width: 760px), (pointer: coarse) and (hover: none)");
+            const presets = $(".presets");
+            const quantities = {
+              minutes: {
+                options: [15, 30, 45, 60, 90, 120, 180, 240, 360, 480],
+                shortcuts: [15, 30, 60, 120],
+                format: time,
+              },
+              n: {
+                options: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 30],
+                shortcuts: [1, 2, 4, 6, 10],
+                format: (n) => n + "건",
+              },
+              visits: {
+                options: [0, 1, 2, 3, 4, 5],
+                shortcuts: [0, 1, 2, 3, 4],
+                format: (n) => (n ? n + "회" : "출장 없음"),
+              },
+            };
             const limits = {
               minutes: [1, 1440, "시간은 1~1,440분 사이의 정수로 입력해 주세요."],
               n: [1, 999, "월 요청은 1~999건 사이의 정수로 입력해 주세요."],
@@ -4311,6 +4371,66 @@
             }
 
             let field, position;
+            // 선택한 값도 기존 입력란에 담아 검증과 요금 계산 경로를 하나로 유지한다.
+            for (const input of inputs) {
+              const select = $("#" + input.id + "Choice");
+              const { options, format } = quantities[input.id];
+              for (const value of options) {
+                const fee = input.id === "visits" && value > 0 ? " (+" + cash(value * visitFee) + ")" : "";
+                select.add(new Option(format(value) + fee, String(value)));
+              }
+              select.add(new Option("직접 입력", "custom"));
+              select.onchange = () => {
+                const custom = select.value === "custom";
+                input.parentElement.hidden = !custom;
+                if (custom) {
+                  input.focus();
+                  input.select();
+                } else {
+                  input.value = select.value;
+                }
+                if (!$("#error").hidden) validInputs();
+                markPreset();
+              };
+            }
+            function markPreset() {
+              if (presets.hidden) return;
+              const value = $("#" + field).value;
+              for (const button of presets.children)
+                button.setAttribute("aria-pressed", String(button.value === value));
+            }
+            function showNumberControls() {
+              const mobile = mobilePicker.matches;
+              for (const input of inputs) {
+                const select = $("#" + input.id + "Choice");
+                select.parentElement.hidden = select.disabled = !mobile || input.disabled;
+                if (input.disabled) continue;
+                input.closest(".numbers > div").querySelector("label").htmlFor = mobile ? select.id : input.id;
+                select.value = quantities[input.id].options.map(String).includes(input.value) ? input.value : "custom";
+                input.parentElement.hidden = mobile && select.value !== "custom";
+              }
+              presets.hidden = !quantities[field] || (mobile && field !== "minutes");
+              presets.replaceChildren();
+              if (presets.hidden) return;
+              const input = $("#" + field);
+              const { shortcuts, format } = quantities[field];
+              presets.setAttribute("aria-label", titles[field]);
+              for (const value of shortcuts) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = format(value);
+                button.value = String(value);
+                button.onclick = () => {
+                  input.value = button.value;
+                  form.requestSubmit();
+                };
+                presets.append(button);
+              }
+              markPreset();
+            }
+            mobilePicker.addEventListener("change", () => {
+              if (editor.open) showNumberControls();
+            });
             function describeWorkType() {
               const kind = Number($("#kind").value);
               textAt("#typePrice", "건별 " + minimums[kind] + "부터");
@@ -4348,7 +4468,6 @@
               form.hidden = key === "kind";
               $("#error").hidden = true;
               $("#workType").hidden = $("#workHelp").hidden = !work;
-              $(".presets").hidden = key !== "minutes";
               $("#travelHelp").hidden = key !== "visits";
               textAt(".apply", key === "add" ? "추가하기" : "적용하기");
               if (key === "kind") {
@@ -4362,13 +4481,14 @@
               }
               for (const input of inputs) {
                 const show = work ? input.id !== "visits" : input.id === key;
-                input.parentElement.hidden = input.disabled = !show;
+                input.closest(".numbers > div").hidden = input.disabled = !show;
                 input.removeAttribute("aria-invalid");
                 input.removeAttribute("aria-describedby");
                 if (show) input.value = input.id === "visits" ? state.visits : job[input.id];
               }
+              showNumberControls();
               editor.showModal();
-              if (key === "n" || key === "visits") {
+              if (!mobilePicker.matches && quantities[key]) {
                 const input = $("#" + key);
                 input.focus({ preventScroll: true });
                 input.select();
@@ -4407,6 +4527,7 @@
             }
             form.oninput = () => {
               if (!$("#error").hidden) validInputs();
+              markPreset();
             };
             form.onsubmit = (e) => {
               e.preventDefault();
@@ -4426,13 +4547,6 @@
               else state.rows[0][field] = Number($("#" + field).value);
               applyChange();
             };
-            $$("[data-min]").forEach(
-              (b) =>
-                (b.onclick = () => {
-                  state.rows[0].minutes = Number(b.dataset.min);
-                  applyChange();
-                }),
-            );
             $$("[data-edit]").forEach((b) => (b.onclick = () => openEditor(b.dataset.edit)));
             $("#cancel").onclick = () => editor.close();
             $("#clearWork").onclick = () => {
