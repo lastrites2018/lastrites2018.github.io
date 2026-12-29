@@ -2863,8 +2863,8 @@
             </table>
           </div>
           <p class="rate-guide">
-            <strong>소스 코드를 직접 분석하면 수정 없이도 분석 요금이 적용됩니다.</strong>
-            자문 중 코드 분석이나 수정이 필요하면 자문료 정산 방식과 예상 총액을 먼저 정합니다.
+            <strong>수정 없이 소스 코드만 분석해도 분석 요금이 적용됩니다.</strong>
+            자문 중 작업 유형이 바뀌면 비용을 먼저 협의합니다.
           </p>
           <div class="compare-entry" hidden>
             <button type="button">
@@ -2891,8 +2891,8 @@
           </div>
           <p class="plan-benefit">구독 대상 작업은 <strong>건별 최소 시간 없이</strong> 매월 실제 작업 시간을 합산합니다.</p>
           <p class="desc">
-            설계 검토, 기술 교육, <button type="button" class="term" aria-describedby="term-infra">인프라</button> 자문과 <span class="with-ref"><button type="button" class="term" aria-describedby="term-review">코드 리뷰</button>를</span> 받을 수 있습니다.
-            오류 수정과 검증, <strong>기존 기능의 소규모 개선</strong>은 범위와 일정을 협의해 진행합니다.
+            설계 검토, 기술 교육, <button type="button" class="term" aria-describedby="term-infra">인프라</button> 자문, <button type="button" class="term" aria-describedby="term-review">코드 리뷰</button>, 오류 수정과 검증을 지원합니다.
+            <strong>기존 기능의 소규모 개선</strong>도 범위와 일정을 협의해 진행합니다.
           </p>
           <div class="tiers">
             <article class="tier">
@@ -2917,9 +2917,7 @@
               <path d="M12 7.5v5M12 16.5v-.25" /></svg
             >상시 대기와 즉시 응답은 포함되지 않습니다.
           </p>
-          <p class="print-basis">
-            시간당 환산액과 절감률은 약정 시간을 모두 쓴 경우로, 건별 자문료(시간당 15만 원)와 비교했습니다.
-          </p>
+          <p class="print-basis"></p>
         </section>
         <div id="estimate"></div>
         <template id="estimate-content">
@@ -3930,7 +3928,7 @@
                   <button class="copy"><i data-icon="copy"></i><span>요금 복사</span></button>
                 </div>
                 <div id="billed" hidden><span></span><strong></strong></div>
-                <p id="note" hidden></p>
+                <p id="note"></p>
               </section>
               <p id="empty" hidden>작업을 추가하면 예상 요금이 표시됩니다.</p>
             </div>
@@ -3939,11 +3937,8 @@
                 <summary>요금 비교와 계산 내역<i data-icon="chev"></i></summary>
                 <div id="explain"></div>
                 <div class="estimate-scope">
-                  <p>
-                    정가 기준 예상액이며 부가세가 적용되면 별도로 청구합니다. 구독은 이용월 종료일까지
-                    유지한다고 가정합니다. 실제 작업 범위와 일정에 따라 요금은 달라질 수 있습니다.
-                  </p>
-                  <p>동료 할인, 중도 해지 정산과 무상 보완은 계산에 반영하지 않습니다.</p>
+                  <p>구독료는 이용월 마지막 날까지 구독을 유지하는 조건으로 계산합니다. 실제 작업 범위와 일정에 따라 요금은 달라질 수 있습니다.</p>
+                  <p>개별 할인, 무상 지원, 청약철회와 중도 해지 정산은 제외합니다.</p>
                 </div>
               </details>
               <button id="reset"><i data-icon="reset"></i>초기화</button>
@@ -4116,7 +4111,8 @@
                 .filter(Boolean)
                 .join(" ") || "0분";
             const scopeNotes = $$(".estimate-scope p").map((p) => p.textContent.trim().replace(/\s+/g, " "));
-            const overWarning = "약정 시간을 넘겨 작업하려면 미리 승인을 받고 일정을 따로 협의해야 합니다.";
+            const priceNote = "정가 기준 예상 요금입니다. 부가세 적용 시 별도입니다.";
+            const overWarning = "초과 작업 전에 추가 시간과 일정, 30분 단위로 올림한 최대 청구액을 서면으로 합의합니다.";
             const minimumRule =
               "건별로 청구하는 작업에만 유형별 최소 시간을 적용합니다. 각 건에서 1원 미만을 버린 뒤 합산합니다.";
             const roundRule =
@@ -4265,6 +4261,7 @@
                 why.push(
                   "긴급 대응은 일정과 요금에 미리 합의해야 합니다. 여러 단가가 겹치면 가장 높은 단가만 적용합니다.",
                 );
+              why.push("한 작업에서 지원 유형이나 시간대별 단가가 바뀌면 별도 견적을 안내합니다.");
               const explain = $("#explain");
               explain.replaceChildren();
               for (const [label, desc] of lines) {
@@ -4297,6 +4294,7 @@
                   ? ["상시 대기와 즉시 응답은 구독에 포함되지 않습니다. 남은 시간은 다음 이용월로 이월되지 않습니다."]
                   : []),
                 "",
+                priceNote,
                 ...scopeNotes,
               ].join("\n");
             }
@@ -4524,7 +4522,7 @@
               if (d.travel) notes.push("출장비 " + cash(d.travel) + " 포함");
               if (d.jobs.some((j) => j.kind >= 3)) notes.push("긴급 대응은 일정과 요금을 미리 협의합니다.");
               if (d.eligibleCount > 1) notes.push(parallelNote);
-              $("#note").hidden = !notes.length;
+              notes.push(priceNote);
               textAt("#note", notes.join(" "));
             }
             let lastResult = null;
@@ -4855,12 +4853,11 @@
             </summary>
             <ul>
               <li>
-                여러 날에 걸쳐도 <strong>최소 시간은 건당 한 번만</strong> 적용하고 초과분은 분 단위로 계산합니다.
+                여러 날에 걸쳐도 <strong>최소 시간은 건당 한 번만</strong> 적용합니다. 초과분은 분 단위로 계산합니다.
                 같은 문제의 진단과 수정은 합의에 따라 한 건으로 정산할 수 있습니다.
               </li>
               <li>
-                클라우드 청구서와 사용량 자료 검토는 <strong>기술 자문</strong>입니다.
-                운영 환경에 직접 접속해 점검하거나 설정을 바꾸면 <strong>인프라 요금</strong>을 적용합니다.
+                클라우드 청구서와 사용량 검토는 <strong>기술 자문</strong>입니다. 운영 환경에 접속해 점검하거나 설정을 바꾸면 <strong>인프라 요금</strong>을 적용합니다.
               </li>
               <li>
                 <strong>당일 긴급 요금</strong>은 기존 일정을 조정해 요청 당일 착수할 때 적용합니다.
@@ -4883,19 +4880,18 @@
             <ul>
               <li>월 이용료는 합의한 <strong>이용월 시작일</strong>까지 선납합니다. 요금제 변경은 서면 합의 후 <strong>다음 이용월부터</strong> 적용합니다.</li>
               <li>
-                미리 요청한 일정은 <strong>약정 시간 안에서만 우선 배정</strong>합니다.
-                이용월 말에는 잔여 시간이 있어도 새 일정을 잡기 어려울 수 있습니다.
-                확정한 일정은 지킵니다.
+                미리 요청한 일정은 <strong>약정 시간 안에서만 우선 배정</strong>합니다. 이용월 말에는 시간이 남아도 새 일정을 잡기 어려울 수 있습니다.
               </li>
-              <li><strong>초과분은 시간당 15만 원</strong>입니다. 일정과 비용 한도를 따로 정해 사전 승인을 받습니다.</li>
+              <li><strong>초과분은 시간당 15만 원</strong>입니다. 초과 작업 전에 추가 시간과 일정, 30분 단위로 올림한 최대 청구액을 서면으로 합의합니다.</li>
               <li>작업 순서와 방법, 병렬 처리 여부는 제가 정합니다. <strong>처리 건수와 작업량은 보장하지 않습니다.</strong></li>
               <li>
                 같은 구독에서 <strong>겹치는 시간은 한 번만</strong> 계산합니다.
-                건별 최소 시간 없이 월 합계를 <strong>30분 단위로 한 번만</strong> 올리며, 남은 시간은 이월되지 않습니다.
+                건별 최소 시간 없이 월 합계를 <strong>30분 단위로 한 번만</strong> 올립니다.
               </li>
+              <li>미사용 시간은 다음 이용월로 이월되지 않습니다. 중도 해지와 환급은 계약 조건과 관계 법령에 따릅니다.</li>
               <li>
                 <strong><button type="button" class="term" aria-describedby="term-infra">인프라</button> 자문과 배포 계획 검토</strong>는 구독에 포함됩니다.
-                인프라 직접 작업, 운영 환경 변경, 배포, 보안 조치와 긴급 대응은 사전 승인 후 건별로 청구하고 구독 시간은 차감하지 않습니다.
+                인프라 직접 작업, 운영 환경 변경, 배포, 보안 조치와 긴급 대응은 사전 승인 후 건별로 청구하며 구독 시간을 차감하지 않습니다.
               </li>
               <li><strong>직접 실행하셔도</strong> 운영 명령이나 변경 절차 작성, 실시간 지휘, 배포나 복구 결과 검증은 사전 승인 후 건별로 청구합니다.</li>
             </ul>
@@ -4921,11 +4917,11 @@
             </summary>
             <ul>
               <li>
-                이번 계약에서 제가 한 작업이 합의한 범위와 검수 기준에 미달하고 <strong>그 원인이 제게 있다면 조사, 진단과 보완은 무료</strong>입니다.
+                이번 계약에서 맡은 작업이 합의한 범위와 검수 기준에 미달하고 <strong>그 원인이 제게 있다면 제가 직접 맡는 조사, 진단과 보완은 모두 무료입니다.</strong>
                 구독 시간도 차감하지 않습니다.
-                이미 정산했다면 해당 시간을 제외하고 차액을 환급하거나 구독 시간을 복원합니다.
+                이미 정산했다면 차액을 환급하거나 구독 시간을 복원합니다.
               </li>
-              <li>원인이 여럿이면 근거를 함께 확인하고 각 원인의 영향에 따라 조사와 보완 비용을 나눕니다.</li>
+              <li>원인이 여럿이거나 외부 업체에 복구를 맡겼다면 원인별 책임에 따라 비용 부담을 정합니다.</li>
               <li>
                 <strong>추가 조사</strong>에 비용이 들 수 있으면 예상 시간과 비용 한도를 알리고 먼저 승인을 받습니다.
                 기존 결함, 외부 환경 변화, 제3자의 변경과 추가 요청도 별도 승인 후 유상으로 처리합니다.
@@ -4946,24 +4942,26 @@
             </summary>
             <ul>
               <li>
-                <strong>시간제 지원</strong>은 실제 작업 시간에 따라 정산합니다.
-                기능 완성이나 오류 해결을 약정할 때는 범위, 검수 기준과 비용을 따로 정합니다.
-                기존 완성 의무와 무상 보완 조건은 유지합니다.
+                기술 자문과 소규모 개선은 <strong>시간제 지원</strong>이 기본입니다.
+                특정 기능의 완성이나 오류 해결을 약정하려면 결과물, 기한, 검수 기준과 비용 등을 별도로 서면 합의합니다.
               </li>
               <li>
                 착수 전 <strong>범위와 비용 한도</strong>를 서면으로 정합니다.
-                구독 잔여 시간 안에서는 배정 시간으로 한도를 대신할 수 있습니다.
+                구독으로 시간제 지원을 받으면 남은 시간 안에서 비용 한도 대신 배정 시간을 정할 수 있습니다.
                 범위 변경이나 한도 초과 전에는 추가 승인을 받습니다.
                 부가세 적용 시 별도입니다.
               </li>
               <li>
-                <strong>기존 기능의 소규모 개선은 구독에 포함됩니다.</strong> 신규 개발과 시스템 구축, 주요 업무 절차 변경, 시스템이나 데이터 구조의 대규모 개편, 새 외부 서비스 연동은 별도로 협의합니다.
+                <strong>신규 기능 개발</strong>, 시스템 구축, 주요 업무 절차 변경, 시스템이나 데이터 구조의 대규모 개편과 새 외부 연동은 따로 협의합니다.
               </li>
               <li>
-                짧은 질문도 기존 작업과 자료, 코드 검토부터 환경 준비, 회의, 분석, 수정, 검증과 보고까지 실제로 쓴 시간을 합산합니다.
-                요청은 모아 처리할 수 있으며 <strong>단순 대기는 제외합니다.</strong>
+                짧은 질문도 자료 검토, 환경 준비와 답변에 쓴 시간을 합산합니다. 요청은 모아 처리할 수 있으며 <strong>단순 대기는 제외합니다.</strong>
               </li>
-              <li>운영 환경은 회사가 승인한 범위에서만 변경합니다. 개인정보 처리 위탁 전에는 범위와 보호 조치를 문서로 정합니다.</li>
+              <li>
+                운영 환경은 의뢰인이 승인한 범위에서만 변경합니다.
+                운영 작업은 <strong>책임 범위와 배상 한도</strong>에 양측이 별도로 서명한 뒤 진행합니다. 결제, 접근 권한, 개인정보나 데이터 무결성에 중대한 영향을 줄 수 있는 작업도 마찬가지입니다.
+              </li>
+              <li>개인정보 처리를 위탁하기 전에 별도 계약으로 처리 범위와 보호 조치를 정합니다.</li>
               <li>건별과 구독 모두 <strong>상시 운영과 모니터링, 고객 응대, 법률 판단과 대외 신고 대행</strong>은 제외합니다.</li>
             </ul>
           </details>
@@ -5152,7 +5150,7 @@
               <strong>정가의 ⅓만 받습니다.</strong>
             </p>
             <p>
-              대상과 범위는 요청을 검토해 정합니다. 회사 업무와 영리 사업에는 정가를 적용합니다.
+              대상과 지원 범위는 요청을 확인한 뒤 정합니다. 법인 업무나 영리 목적의 요청에는 정가를 적용합니다.
             </p>
           </aside>
         </section>
@@ -5223,7 +5221,7 @@
                     <path d="M12 5v14" />
                   </svg>
                 </summary>
-                <p>사전에 유상으로 합의한 진단은 원인을 찾지 못해도 비용이 듭니다. 한도에 이르기 전에 확인한 내용과 추가 조사 범위, 예상 비용을 알려드립니다. <strong>추가 승인 없이 한도를 넘기지 않습니다.</strong></p>
+                <p>원인을 찾지 못해도 미리 합의한 진단 비용은 청구합니다. 한도에 이르기 전에 확인한 내용과 추가 조사에 필요한 비용을 알려드립니다. <strong>승인 없이 한도를 넘기지 않습니다.</strong></p>
               </details>
               <details>
                 <summary>
@@ -5233,7 +5231,7 @@
                     <path d="M12 5v14" />
                   </svg>
                 </summary>
-                <p>원인에 따라 다릅니다. 이번 계약에서 제가 한 작업이 합의한 범위와 검수 기준에 미달하고 <strong>그 원인이 제게 있다면 조사, 진단과 보완은 무료</strong>입니다. 구독 시간도 차감하지 않습니다.</p>
+                <p>증상이 같아도 원인은 다를 수 있습니다. <strong>제가 한 작업이 원인이라면 합의한 범위에서 직접 조사하고 무료로 보완합니다.</strong> 구독 시간도 차감하지 않습니다.</p>
               </details>
               <details>
                 <summary>
@@ -5254,8 +5252,7 @@
                     <path d="M12 5v14" />
                   </svg>
                 </summary>
-                <p>네. 기존 화면을 다듬거나 조회 중인 데이터에 검색 조건을 추가하는 등 <strong>소규모 개선</strong>을 요청할 수 있습니다.</p>
-                <p>한 기능을 나눠 요청하셔도 전체 범위를 검토합니다. 새로운 업무 절차나 외부 연동은 구독 시간이 남아도 따로 협의합니다.</p>
+                <p>기존 화면을 다듬거나 검색 조건을 추가하는 등 <strong>소규모 개선</strong>은 가능합니다. 하나의 기능을 여러 번에 나눠 요청하셔도 전체 작업 범위를 기준으로 판단합니다.</p>
               </details>
               <details>
                 <summary>
@@ -5275,9 +5272,8 @@
                     <path d="M12 5v14" />
                   </svg>
                 </summary>
-                <p>AI를 기본으로 사용합니다. 계약 때 도구, 작업 환경과 외부 AI에 보낼 코드와 자료의 범위를 서면으로 정합니다. 그 안에서는 제가 도구와 방법을 선택합니다. 범위를 바꿀 때만 미리 서면으로 합의합니다.</p>
-                <p><strong>고객 정보, 개인정보와 인증정보는 외부 AI에 입력하지 않습니다.</strong></p>
-                <p>보안 정책으로 도구가 제한돼 작업 시간이 달라지면 단가는 유지하고 예상 시간과 납기를 다시 정합니다.</p>
+                <p>AI를 기본으로 활용합니다. 계약 시 도구와 작업 환경, 외부 AI에 보낼 코드와 자료의 범위를 서면으로 정합니다. 합의한 범위에서는 추가 승인 없이 작업합니다.</p>
+                <p><strong>고객 정보, 개인정보와 인증정보는 외부 AI에 입력하지 않습니다.</strong> 보안 정책으로 도구 사용이 제한되면 단가는 유지하고 예상 시간과 납기를 다시 협의합니다.</p>
               </details>
               <details>
                 <summary>
@@ -5541,6 +5537,7 @@
       }
       let openedForPrint = [];
       window.addEventListener("beforeprint", () => {
+        document.querySelector(".print-basis").textContent = document.querySelector("#note-plans p").textContent;
         for (const section of sections) {
           section.getAnimations?.().forEach((animation) => animation.cancel());
           if (section.classList.contains("collapsing")) {
