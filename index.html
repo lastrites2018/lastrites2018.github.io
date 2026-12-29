@@ -4167,7 +4167,13 @@
                       };
                     });
               const list = [direct, ...subs];
-              const bestSub = subs.length ? subs.reduce((a, b) => (a.cost <= b.cost ? a : b)) : null;
+              const bestSub = subs.length
+                ? subs.reduce((lowest, plan) => {
+                    if (plan.cost !== lowest.cost) return plan.cost < lowest.cost ? plan : lowest;
+                    // 두 요금이 같으면 초과 작업 승인 없이 이용할 수 있는 Premium을 우선한다.
+                    return lowest.name === "Standard" && plan.name === "Premium" ? plan : lowest;
+                  })
+                : null;
               const best = bestSub && bestSub.cost < direct.cost ? bestSub : direct;
               const diff = bestSub ? Math.abs(bestSub.cost - direct.cost) : 0;
               return {
