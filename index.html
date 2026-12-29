@@ -7,6 +7,7 @@
     <meta name="referrer" content="no-referrer" />
     <meta name="theme-color" content="#232321" />
     <title>Better Call JW | 기술 지원 요금 안내</title>
+    <link rel="preload" href="fonts/Fraunces-Logo-Italic.woff2" as="font" type="font/woff2" crossorigin />
     <meta
       name="description"
       content="기술 자문과 문제 진단을 위한 건별 요금, 월 정기 지원 조건과 출장비를 안내합니다."
@@ -21,6 +22,14 @@
         src: url("fonts/PretendardVariable.woff2") format("woff2");
         font-weight: 45 920;
         font-style: normal;
+        font-display: swap;
+      }
+      /* 상단 로고 전용 서체. Fraunces Italic에서 로고에 쓰는 글자만 담았다. */
+      @font-face {
+        font-family: "Fraunces";
+        src: url("fonts/Fraunces-Logo-Italic.woff2") format("woff2");
+        font-weight: 780;
+        font-style: italic;
         font-display: swap;
       }
       .questions p:not(:last-child) {
@@ -204,10 +213,15 @@
       .brand {
         display: block;
         white-space: nowrap;
-        font-weight: 800;
-        font-size: clamp(53px, 5.32vw, 76px);
-        line-height: 0.91;
-        letter-spacing: -0.055em;
+        font-family: "Fraunces", "Pretendard Variable", Pretendard, sans-serif;
+        font-style: italic;
+        font-synthesis: none;
+        font-weight: 780;
+        font-size: calc(clamp(53px, 5.32vw, 76px) * 0.995);
+        line-height: 0.915;
+        letter-spacing: -0.017em;
+        word-spacing: 0.095em;
+        transform: translateY(-0.053em);
         color: inherit;
       }
       .brand span {
@@ -2050,7 +2064,7 @@
             --nav-height: 61px;
           }
           .brand {
-            font-size: 5.75vw;
+            font-size: calc(5.75vw * 0.995);
           }
           .hero .wrap {
             grid-template-columns: 1fr 1.03fr;
@@ -2115,9 +2129,10 @@
           }
           .brand {
             display: inline;
-            letter-spacing: -0.05em;
-            font-size: clamp(21px, 6.2vw, 30px);
+            letter-spacing: -0.012em;
+            font-size: calc(clamp(21px, 6.2vw, 30px) * 1.035);
             line-height: 1.17;
+            transform: translateY(-0.03em);
             color: var(--cover-ink);
           }
           .brand span {
