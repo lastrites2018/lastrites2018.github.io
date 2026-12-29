@@ -4209,6 +4209,11 @@
               const option = best.id ? best.name + " 구독" : best.name;
               return option + "이 월 " + cash(diff) + " 저렴합니다.";
             }
+            function premiumTieNotes({ best, subs }) {
+              if (best.name !== "Premium" || !subs.some((plan) => plan.name === "Standard" && plan.cost === best.cost))
+                return [];
+              return ["같은 예상 요금으로 Premium은 " + time(best.left) + "을 더 활용할 수 있습니다."];
+            }
             function planParts(r, d) {
               const parts = [subscriptionParts(r)];
               if (d.separate) parts.push("구독 외 작업비 " + cash(d.separate));
@@ -4293,6 +4298,7 @@
                   " / " +
                   (state.visits ? "방문 " + state.visits + "회" : "원격"),
                 comparison(d),
+                ...premiumTieNotes(d),
                 ...lines.map(([a, b]) => a + "  " + b),
                 ...(d.eligibleCount > 1 ? [parallelNote] : []),
                 ...why,
@@ -4513,7 +4519,7 @@
                 }
               }
               textAt("#delta", comparison(d));
-              const notes = [];
+              const notes = premiumTieNotes(d);
               if (bestSub?.over) {
                 notes.push(
                   bestSub.name +
