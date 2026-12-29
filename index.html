@@ -4212,7 +4212,7 @@
             function premiumTieNotes({ best, subs }) {
               if (best.name !== "Premium" || !subs.some((plan) => plan.name === "Standard" && plan.cost === best.cost))
                 return [];
-              return ["같은 예상 요금으로 Premium은 " + time(best.left) + "을 더 활용할 수 있습니다."];
+              return ["Standard와 같은 비용으로 " + time(best.left) + " 더 이용할 수 있습니다."];
             }
             function planParts(r, d) {
               const parts = [subscriptionParts(r)];
