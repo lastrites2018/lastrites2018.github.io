@@ -3054,6 +3054,14 @@
             .edit-hint i {
               color: var(--accent);
             }
+            #exampleLabel {
+              padding: 1px 7px;
+              border-radius: 5px;
+              background: var(--soft);
+              color: var(--ink);
+              font-weight: 680;
+              white-space: nowrap;
+            }
             #kindHint {
               margin-top: 8px;
               font-size: 14px;
@@ -3128,6 +3136,17 @@
             }
             .controls svg {
               width: 17px;
+            }
+            .controls #add.start {
+              color: var(--accent);
+              font-weight: 680;
+            }
+            #add.start [data-icon="plus"],
+            #add:not(.start) [data-icon="chev"] {
+              display: none;
+            }
+            #add [data-icon="chev"] {
+              transform: rotate(-90deg);
             }
             .line {
               display: flex;
@@ -3725,7 +3744,9 @@
             <div class="layout">
               <section aria-label="작업 조건">
                 <div id="sentence">
-                  <p class="edit-hint"><i data-icon="tap"></i>주황색 항목을 눌러 조건을 바꿔 보세요.</p>
+                  <p class="edit-hint">
+                    <span id="exampleLabel">예시</span><i data-icon="tap" hidden></i>주황색 항목을 눌러 조건을 바꿔 보세요.
+                  </p>
                   <span class="service"><button data-edit="kind" aria-describedby="kindHint" aria-haspopup="dialog"></button>을</span>
                   <span>한 건에 <button data-edit="minutes" aria-haspopup="dialog"></button>씩</span>
                   <span class="month">한 달에 <button data-edit="n" aria-haspopup="dialog"></button> 요청하면?</span>
@@ -3743,9 +3764,10 @@
                 </template>
                 <div class="controls">
                   <button id="add" aria-haspopup="dialog">
-                    <i data-icon="plus"></i><span>다른 작업 추가</span>
+                    <i data-icon="plus"></i><span>작업 추가</span><i data-icon="chev"></i>
                   </button>
                   <button id="travel" aria-haspopup="dialog"><i data-icon="pin"></i><span>출장 추가</span></button>
+                  <button id="showExample" hidden>예시 보기</button>
                 </div>
               </section>
               <section id="result" aria-label="요금 비교 결과">
@@ -3882,7 +3904,7 @@
             }
             for (const parent of [root, $("#row").content])
               parent.querySelectorAll("[data-icon]").forEach((i) => (i.innerHTML = icon(i.dataset.icon)));
-            const state = { rows: [], visits: 0, list: false };
+            const state = { rows: [], visits: 0, list: false, example: false };
             let draft = "",
               messageTimer = 0,
               version = 0;
@@ -4238,7 +4260,12 @@
                   works.append(row);
                 });
               }
-              textAt("#add span", rows.length ? "다른 작업 추가" : "작업 추가");
+              $("#exampleLabel").hidden = !state.example;
+              $(".edit-hint i").hidden = state.example;
+              $("#add").classList.toggle("start", state.example || !rows.length);
+              textAt("#add span", state.example ? "내 조건으로 시작" : rows.length ? "다른 작업 추가" : "작업 추가");
+              $("#showExample").hidden = rows.length > 0;
+              $("#travel").hidden = !rows.length;
               textAt("#travel span", state.visits ? "출장 " + state.visits + "회" : "출장 추가");
             }
             function minimumHint(jobs) {
@@ -4327,7 +4354,7 @@
               clearTimeout(messageTimer);
               renderInputs();
               const hasWork = state.rows.length > 0;
-              $("#reason").hidden = $("#result").hidden = !hasWork;
+              $(".bottom").hidden = $("#result").hidden = !hasWork;
               $("#empty").hidden = hasWork;
               const result = hasWork ? calc(state.rows, state.visits) : null;
               const previous = lastResult;
@@ -4352,8 +4379,9 @@
                   200,
                 );
             }
-            function reset() {
-              state.rows = [{ kind: 0, minutes: 30, n: 6 }];
+            function reset(showExample = false) {
+              state.example = showExample;
+              state.rows = showExample ? [{ kind: 0, minutes: 30, n: 6 }] : [];
               state.visits = 0;
               state.list = false;
               $("#reason").open = false;
@@ -4365,7 +4393,8 @@
             }
             function removeWork(i) {
               state.rows.splice(i, 1);
-              refresh();
+              if (state.rows.length) refresh();
+              else reset();
               const next = works.children[Math.min(i, works.childElementCount - 1)];
               restoreFocus(next?.querySelector(".edit") || $("#add"));
             }
@@ -4384,10 +4413,15 @@
                 const custom = select.value === "custom";
                 input.parentElement.hidden = !custom;
                 if (custom) {
+                  $(".apply").hidden = false;
                   input.focus();
                   input.select();
                 } else {
                   input.value = select.value;
+                  if (field === input.id) {
+                    form.requestSubmit();
+                    return;
+                  }
                 }
                 if (!$("#error").hidden) validInputs();
                 markPreset();
@@ -4409,7 +4443,9 @@
                 select.value = quantities[input.id].options.map(String).includes(input.value) ? input.value : "custom";
                 input.parentElement.hidden = mobile && select.value !== "custom";
               }
-              presets.hidden = !quantities[field] || (mobile && field !== "minutes");
+              const singlePicker = mobile && !!quantities[field];
+              $(".apply").hidden = singlePicker && $("#" + field + "Choice").value !== "custom";
+              presets.hidden = mobile || !quantities[field];
               presets.replaceChildren();
               if (presets.hidden) return;
               const input = $("#" + field);
@@ -4462,14 +4498,15 @@
               field = key;
               position = i;
               const work = key === "work" || key === "add";
+              const start = key === "add" && state.example;
               const job = key === "add" ? { kind: 0, minutes: 30, n: 1 } : state.rows[i];
-              textAt("#editorTitle", titles[key]);
+              textAt("#editorTitle", start ? "내 조건으로 시작" : titles[key]);
               $("#types").hidden = key !== "kind";
               form.hidden = key === "kind";
               $("#error").hidden = true;
               $("#workType").hidden = $("#workHelp").hidden = !work;
               $("#travelHelp").hidden = key !== "visits";
-              textAt(".apply", key === "add" ? "추가하기" : "적용하기");
+              textAt(".apply", start ? "계산하기" : key === "add" ? "추가하기" : "적용하기");
               if (key === "kind") {
                 $$(".choice").forEach((button, k) => {
                   button.setAttribute("aria-pressed", String(k === job.kind));
@@ -4496,6 +4533,7 @@
             }
             function applyChange() {
               editor.close();
+              if (field !== "visits") state.example = false;
               if (field === "add") state.list = state.rows.length > 1;
               refresh();
               const target =
@@ -4542,7 +4580,11 @@
                   n: Number($("#n").value),
                 };
                 if (field === "work") state.rows[position] = job;
-                else state.rows.push(job);
+                else if (state.example) {
+                  // 예시에서 시험한 출장비도 새 견적에 합산하지 않는다.
+                  state.rows = [job];
+                  state.visits = 0;
+                } else state.rows.push(job);
               } else if (field === "visits") state.visits = Number($("#visits").value);
               else state.rows[0][field] = Number($("#" + field).value);
               applyChange();
@@ -4555,10 +4597,14 @@
             };
             $("#add").onclick = () => openEditor("add");
             $("#travel").onclick = () => openEditor("visits");
+            $("#showExample").onclick = () => {
+              reset(true);
+              restoreFocus($('[data-edit="kind"]'));
+            };
             $("#reset").onclick = () => {
               reset();
-              if ($("#calculator").getBoundingClientRect().top < 0)
-                $("#calculator").scrollIntoView({ block: "start", behavior: "instant" });
+              restoreFocus($("#add"));
+              revealCalculator();
             };
             function setDisabled(el, is) {
               el.disabled = is;
@@ -4600,7 +4646,7 @@
             $("#close").onclick = () => $("#manual").close();
             $(".copy").onclick = (e) => copy(e.currentTarget);
 
-            reset();
+            reset(true);
           })();
         </script>
         <section class="onsite" aria-labelledby="visit-title">
