@@ -1282,15 +1282,79 @@
       .contact h2 {
         color: #fff;
         font-size: 24px;
-        margin-bottom: 10px;
       }
-      .contact p {
-        text-wrap: pretty;
+      .contact-email,
+      .contact-email a {
+        display: flex;
+        align-items: center;
+      }
+      .contact-email {
+        gap: 3px;
+        margin: 1px 0 7px;
+        color: var(--highlight);
+        font-size: 18px;
+        font-weight: 650;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+      }
+      .contact-email a {
+        gap: 9px;
+        min-height: 44px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      .contact-email a:hover span {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .contact-email .icon {
+        width: 19px;
+        height: 19px;
+      }
+      .copy-email {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: inherit;
+        background: transparent;
+        border-radius: 8px;
+      }
+      .copy-email .icon {
+        width: 17px;
+        height: 17px;
+        vertical-align: middle;
+      }
+      .copy-email:hover {
+        background: #ffffff13;
+      }
+      .copy-email[data-state="done"] {
+        color: #a1e5c5;
+      }
+      .email-status:not(:empty) {
+        position: fixed;
+        z-index: 100;
+        bottom: max(20px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 12px 16px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--paper);
+        box-shadow: 0 3px 15px #0002;
+        color: var(--ink);
+        font-size: 14px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .contact p:first-of-type {
+        text-wrap: balance;
       }
       .contact p + p {
         margin-top: 4px;
       }
       .contact strong {
+        display: inline-block;
         color: inherit;
       }
       .contact-actions {
@@ -1311,6 +1375,7 @@
       .contact a.btn:hover {
         background: #33322f;
       }
+      .copy-email,
       .copy-ask,
       .access-toggle,
       #inquiry-dialog button {
@@ -1353,6 +1418,7 @@
           }
         }
       }
+      .copy-email:focus-visible,
       .copy-ask:focus-visible,
       .access-toggle:focus-visible,
       #inquiry-dialog button:focus-visible {
@@ -1672,6 +1738,10 @@
         .contact {
           margin-bottom: 34px;
           line-height: 1.65;
+        }
+        .contact-email {
+          font-size: 16px;
+          margin: 2px 0 5px;
         }
         .contact-actions {
           display: grid;
@@ -2390,6 +2460,9 @@
           .contact {
             padding: 18px;
           }
+          .contact-email {
+            font-size: 14px;
+          }
           .contact .btn {
             font-size: 13px;
             padding-inline: 6px;
@@ -2507,6 +2580,8 @@
         .colleague-note,
         .header,
         .contact-actions,
+        .copy-email,
+        .email-status,
         #inquiry-dialog,
         .btn,
         .back,
@@ -2664,6 +2739,11 @@
         .contact h2 {
           font-size: 13pt;
           margin-bottom: 4px;
+        }
+        .contact-email a {
+          min-height: 0;
+          font-size: 10pt;
+          color: var(--ink);
         }
       }
     </style>
@@ -5315,7 +5395,22 @@
         <section class="contact" id="contact" aria-labelledby="contact-title">
           <div>
             <h2 id="contact-title">문의 방법</h2>
-            <p>안내문을 받으신 채널로 서비스 이름, 현재 겪고 있는 문제, 확인하거나 결정하고 싶은 사항과 희망 일정을 보내 주세요.</p>
+            <div class="contact-email">
+              <a href="mailto:jaewankim.dev@gmail.com">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="2.5" y="4.5" width="19" height="15" rx="2.5" />
+                  <path d="m3.5 6 8.5 6.5L20.5 6" />
+                </svg>
+                <span>jaewankim.dev@gmail.com</span>
+              </a>
+              <button class="copy-email" type="button" aria-label="이메일 주소 복사" title="이메일 주소 복사" hidden>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM4 16q-1 0-1-1V5a2 2 0 0 1 2-2h10q1.5 0 1.5 1.5" />
+                </svg>
+              </button>
+              <span class="email-status" role="status"></span>
+            </div>
+            <p>서비스 이름, 현재 겪고 있는 문제, 확인하거나 결정하고 싶은 사항과 희망 일정을 이메일이나 안내문을 받으신 채널로 보내 주세요.</p>
             <p>지원 가능 여부와 예상 비용을 알려드립니다. <strong>범위와 비용에 합의한 뒤 시작합니다.</strong></p>
           </div>
           <div class="contact-actions">
@@ -5340,7 +5435,7 @@
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6" /></svg>
             </button>
           </form>
-          <label for="inquiry-text">자동 복사가 어려운 환경입니다. 아래 양식을 선택해 복사해 주세요.</label>
+          <label for="inquiry-text">자동 복사가 어려운 환경입니다. 아래 내용을 선택해 복사해 주세요.</label>
           <textarea id="inquiry-text" readonly rows="11"></textarea>
         </dialog>
         <aside class="notes" aria-labelledby="notes-title">
@@ -5480,13 +5575,56 @@
         const label = button.querySelector("span");
         const dialog = document.getElementById("inquiry-dialog");
         const text = document.getElementById("inquiry-text");
-        text.value = [
+        const template = [
           "안녕하세요. 기술 지원을 문의드립니다.",
           "[서비스 이름]",
           "[현재 겪고 있는 문제]",
           "[확인하거나 결정하고 싶은 사항]",
           "[희망 일정]",
         ].join("\n\n");
+        const mail = document.querySelector(".contact-email a");
+        const address = mail.querySelector("span").textContent;
+        const subject = encodeURIComponent("[기술지원 문의] 서비스 이름");
+        const body = encodeURIComponent(template.replaceAll("\n", "\r\n"));
+        mail.href += `?subject=${subject}&body=${body}`;
+
+        async function copyContact(value, name, rows) {
+          try {
+            await navigator.clipboard.writeText(value);
+            return true;
+          } catch {
+            dialog.querySelector("h2").textContent = name + " 직접 복사";
+            text.value = value;
+            text.rows = rows;
+            dialog.showModal();
+            text.focus();
+            text.select();
+            return false;
+          }
+        }
+
+        const copyEmail = document.querySelector(".copy-email");
+        const emailPath = copyEmail.querySelector("path");
+        const copyIcon = emailPath.getAttribute("d");
+        const status = document.querySelector(".email-status");
+        let emailTimer;
+        copyEmail.hidden = false;
+        copyEmail.addEventListener("click", async () => {
+          if (copyEmail.dataset.state === "copying") return;
+          copyEmail.dataset.state = "copying";
+          clearTimeout(emailTimer);
+          status.textContent = "";
+          const copied = await copyContact(address, "이메일 주소", 2);
+          copyEmail.dataset.state = copied ? "done" : "idle";
+          emailPath.setAttribute("d", copied ? "M4 12l5 5L20 6" : copyIcon);
+          if (!copied) return;
+          status.textContent = "이메일 주소를 복사했습니다.";
+          emailTimer = setTimeout(() => {
+            copyEmail.dataset.state = "idle";
+            emailPath.setAttribute("d", copyIcon);
+            status.textContent = "";
+          }, 2000);
+        });
         const states = {
           idle: [label.textContent, path.getAttribute("d")],
           copying: ["복사 중", "M21 12a9 9 0 1 1-9-9"],
@@ -5505,15 +5643,8 @@
           if (button.dataset.state === "copying") return;
           clearTimeout(timer);
           showState("copying");
-          try {
-            await navigator.clipboard.writeText(text.value);
-            showState("done");
-          } catch {
-            showState("manual");
-            dialog.showModal();
-            text.focus();
-            text.select();
-          }
+          const copied = await copyContact(template, "문의 양식", 11);
+          showState(copied ? "done" : "manual");
           timer = setTimeout(() => showState("idle"), 2800);
         });
       })();
